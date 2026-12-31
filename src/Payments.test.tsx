@@ -121,8 +121,8 @@ describe('Payments view', () => {
       expect(screen.getByTestId('f24-debit')).toHaveTextContent('€ 5.436,70')
       expect(screen.getByTestId('f24-credit')).toHaveTextContent('€ 100,00')
       expect(screen.getByTestId('f24-saldo')).toHaveTextContent('€ 5.336,70')
-      expect(screen.getByText('IVA – versamento mensile, dicembre')).toBeInTheDocument()
-      expect(screen.getByText('IRAP – saldo')).toBeInTheDocument()
+      expect(screen.getByText('IVA – versamento mensile, dicembre', { selector: '.muted' })).toBeInTheDocument() // the picker list repeats it in an <option>
+      expect(screen.getByText('IRAP – saldo', { selector: '.muted' })).toBeInTheDocument()
       change('Importo a debito, Erario row 1', '1000.00')
       expect(screen.getByTestId('f24-saldo')).toHaveTextContent('€ 4.476,70')
       expect(screen.getByTestId('f24-erario-debit')).toHaveTextContent('€ 2.476,50')

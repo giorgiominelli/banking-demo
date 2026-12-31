@@ -55,7 +55,7 @@ describe('Invoices view', () => {
     expect(within(panel).getByText('9100000114')).toBeInTheDocument()
     expect(within(panel).getByText('€ 3.442,62')).toBeInTheDocument() // net
     expect(within(panel).getByText('€ 757,38')).toBeInTheDocument() // VAT 22%
-    expect(within(panel).getByText('Invoice 2026/114')).toBeInTheDocument() // linked movement
+    expect(within(panel).getByText('Invoice 2026/114', { selector: 'strong' })).toBeInTheDocument() // linked movement (the heading is an h2)
     fireEvent.click(within(panel).getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('complementary', { name: 'Invoice details' })).not.toBeInTheDocument()
   })

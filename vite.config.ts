@@ -8,5 +8,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    // The design-token tests read src/styles.css as text (?raw); by default Vitest replaces CSS files with an empty string.
+    css: { include: [/styles\.css/] },
   },
 })

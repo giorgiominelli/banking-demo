@@ -1,5 +1,7 @@
 # Banking Demo
 
+[![CI](https://github.com/giorgiominelli/banking-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/giorgiominelli/banking-demo/actions/workflows/ci.yml)
+
 A concept for a business account that speaks the language Italian small businesses actually work in: SDI e-invoices, F24 tax payments, PagoPA notices, and the monthly conversation with the *commercialista* (accountant).
 
 It is a clickable demo, not a product. There is no backend, no real bank connection and no real data: the company ("Officina Verde S.r.l."), people, IBANs and cards are all invented, and every action that would touch the outside world is labelled as a mock.
@@ -72,7 +74,7 @@ I directed Claude Code through the product, one section at a time, with a fixed 
 - **One source of truth for data.** `src/data/seed.ts` holds all the synthetic data. The data blocks of `demo.html` are generated from it.
 - **One stylesheet.** `src/styles.css` (design tokens for colour, spacing, radius and type) is embedded verbatim in `demo.html`. A test fails if the two ever drift apart.
 - **Logic mirrored by hand.** Pure modules (`lib`, `invoices`, `payments`, `payables`, `receivables`, `forecast`, `settings`, `cards`…) are small and framework-free, which is what makes the hand-mirrored vanilla JS in `demo.html` tractable.
-- **Verification, honestly.** The offline demo was checked in headless Chrome, section by section (those scripts are not in the repo yet). The pure-logic modules have vitest unit tests; I have run them in plain Node with a small shim, not through vitest itself. The React component tests and the type check are written but have never been run, and there is no CI yet. Closing that gap is the first thing to do before trusting the React app.
+- **Verification, honestly.** On every push and pull request to `main`, GitHub Actions installs from the lockfile (`npm ci`), runs the type check and the full vitest suite (unit and React component tests), and builds the app. The single-file `demo.html` is not covered by CI: I checked it in headless Chrome, section by section, with throwaway scripts that are not in the repo yet, and it is kept aligned with the React app by hand. The tests check behaviour against the synthetic data; they say nothing about real tax, banking or compliance correctness (see the notes below).
 
 What I would do differently: generate `demo.html` from the React build (for example with a single-file Vite build) instead of mirroring the logic by hand. It halves the maintenance and removes the main risk of this setup.
 

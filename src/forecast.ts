@@ -18,7 +18,6 @@ export const SCENARIO_HELP: Record<Scenario, string> = {
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
-const sum = (xs: { amount: number }[]) => round2(xs.reduce((s, x) => s + x.amount, 0))
 
 export function addMonths(iso: string, n: number): string {
   const [y, m, d] = iso.split('-').map(Number)

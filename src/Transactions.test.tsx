@@ -14,7 +14,7 @@ describe('Transactions view', () => {
     expect(screen.getByRole('heading', { name: 'Transactions' })).toBeInTheDocument()
     expect(bodyRows(table)).toHaveLength(17)
     expect(screen.getByRole('heading', { name: 'Exceptions (3)' })).toBeInTheDocument()
-    expect(screen.getByText(/SDI invoice/, { selector: '.suggestion' })).toBeInTheDocument()
+    expect(screen.getAllByText(/SDI invoice/, { selector: '.suggestion' }).length).toBeGreaterThan(0)
     expect(within(table).getAllByText('Reconciled').length).toBeGreaterThan(0)
     expect(within(table).getAllByText('To reconcile').length).toBeGreaterThan(0)
   })

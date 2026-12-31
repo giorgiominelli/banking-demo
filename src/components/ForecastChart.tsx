@@ -36,7 +36,7 @@ export default function ForecastChart({ forecast }: { forecast: Forecast }) {
         <path d={line} className="line" />
         {pts.map((p, i) => (<circle key={i} cx={x(i)} cy={y(p.balance)} r={i === lowIdx || i === hover ? 5 : 4} className={i === lowIdx ? 'dot low' : 'dot'} />))}
         <text x={x(lowIdx)} y={y(forecast.low.balance) + 20} className={'bar-label' + (lowIdx === pts.length - 1 ? ' end' : lowIdx === 0 ? ' start' : '')}>Low {eur(forecast.low.balance)}</text>
-        {pts.map((p, i) => (
+        {pts.map((_, i) => (
           <rect key={`h${i}`} x={x(i) - (W - P.l - P.r) / (pts.length - 1) / 2} y={P.t} width={(W - P.l - P.r) / (pts.length - 1)} height={H - P.t - P.b} fill="transparent" onMouseEnter={() => setHover(i)} />
         ))}
         {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={P.t} y2={H - P.b} className="crosshair" />}
