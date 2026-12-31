@@ -219,6 +219,22 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .f24-table { width: 100%; border-collapse: collapse; margin-bottom: var(--space-2); }
 .f24-table th { text-align: left; font-size: var(--fs-xs); color: var(--color-muted); font-weight: var(--fw-medium); padding: var(--space-1) 6px; }
 .f24-table td { padding: var(--space-1) 6px; vertical-align: top; }
+.f24-block { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4) var(--space-4); margin: 0 0 var(--space-4); min-width: 0; }
+.f24-block legend { padding: 0 var(--space-2); font-weight: var(--fw-semibold); color: var(--color-primary-800); }
+.f24-form, .step.f24-review { max-width: none; }
+.f24-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--space-4); }
+.f24-block input[type=date] { max-width: 220px; }
+.f24-scroll { overflow-x: auto; }
+.f24-table input:not([type=checkbox]) { min-width: 96px; }
+.f24-table th { white-space: normal; vertical-align: bottom; }
+.section-totals { margin-top: var(--space-3); gap: var(--space-5); }
+.section-totals dd { font-size: var(--fs-base); }
+.f24-warnings { margin: var(--space-2) 0; padding-left: var(--space-5); color: var(--color-muted); font-size: var(--fs-base); }
+.review-section { margin: var(--space-4) 0; }
+.review-section h4 { margin: 0 0 var(--space-2); font-size: var(--fs-base); }
+.review-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.review-table th { text-align: left; color: var(--color-muted); font-weight: var(--fw-medium); padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--color-border); }
+.review-table td { padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--color-border); vertical-align: top; }
 .totals { display: flex; gap: var(--space-6); flex-wrap: wrap; margin: var(--space-4) 0 var(--space-1); }
 .totals dt { font-size: var(--fs-xs); color: var(--color-muted); } .totals dd { margin: 2px 0 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
 .totals .saldo dd { font-size: var(--fs-2xl); font-weight: var(--fw-bold); }
@@ -321,7 +337,7 @@ main:focus { outline: none; }
   .home-top { grid-template-columns: 1fr; }
 }
 @media (max-width: 800px) {
-  .layout { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } .f24-grid { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; }
   main { padding: var(--space-4); }
   .exc-item { flex-direction: column; }
@@ -1364,14 +1380,6 @@ main:focus { outline: none; }
       "status": "active"
     }
   ];
-  // Demo catalogue of codici tributo (verify against the official tables before real use).
-  var F24_CODES = {
-    "1001": "Ritenute su retribuzioni, pensioni e trasferte",
-    "1040": "Ritenute su redditi di lavoro autonomo",
-    "3800": "IRAP \u2013 saldo",
-    "6034": "IVA \u2013 versamento trimestrale, 4\u00b0 trimestre",
-    "6099": "IVA \u2013 saldo annuale"
-  };
   // Synthetic PagoPA notices the demo can "look up".
   var KNOWN_NOTICES = [
     {
@@ -1395,28 +1403,6 @@ main:focus { outline: none; }
     "iban": "IT22 Y999 9900 0000 0000 0012 345",
     "amount": "250.00",
     "causale": "Consulting invoice 2026/45"
-  };
-  var SAMPLE_F24 = {
-    "rows": [
-      {
-        "code": "1001",
-        "period": "11/2026",
-        "debit": "840.00",
-        "credit": ""
-      },
-      {
-        "code": "1040",
-        "period": "11/2026",
-        "debit": "120.00",
-        "credit": ""
-      },
-      {
-        "code": "6099",
-        "period": "2025",
-        "debit": "",
-        "credit": "100.00"
-      }
-    ]
   };
   var SAMPLE_PAGOPA = {
     "notice": "3010 0000 0000 0000 02",
@@ -1989,7 +1975,6 @@ main:focus { outline: none; }
   // ---- Payments logic (mirrors src/payments.ts) ----
   var IBAN_LENGTHS = { AT: 20, BE: 16, DE: 22, ES: 24, FR: 27, IE: 22, IT: 27, LU: 20, NL: 18, PT: 25 };
   var INSTANT_LIMIT = 100000; // demo rule
-  var EMPTY_F24_ROW = { code: '', period: '', debit: '', credit: '' };
 
   function copy(o) { return JSON.parse(JSON.stringify(o)); }
   function balanceOf(txs) { return round2(openingBalance + txs.reduce(function (s, t) { return s + t.amount; }, 0)); }
@@ -2063,55 +2048,380 @@ main:focus { outline: none; }
     return { tx: tx, receipt: makeReceipt(f.mode === 'instant' ? 'Instant transfer sent' : 'SEPA transfer sent', reference, amount, summarizeTransfer(f)) };
   }
 
-  // 2. F24
-  function periodOk(p) {
-    var m = /^(?:(0[1-9]|1[0-2])\/)?(20\d{2})$/.exec(p.trim());
-    return !!m && Number(m[2]) >= 2020 && Number(m[2]) <= 2026;
+  // <f24-generated> generated from src/f24.ts: do not edit by hand, edit the source and regenerate
+  // F24 ordinario, guided form. Own layout following the structure of the F24 (contribuente, data di versamento,
+  // then the five sections); no official artwork. Everything here is a DEMO: the catalogues are tiny and must be
+  // checked against the official tables before any real use.
+  //
+  // Written in erasable TypeScript only: demo.html embeds the JavaScript generated from this file (types stripped),
+  // so the React app and the single-file demo run exactly the same rules.
+
+
+                                              // every value is text; checkboxes hold 'true' or ''
+
+
+
+
+
+
+
+
+
+
+  // ---- Demo catalogues of codici tributo (verify against the official tables before real use) ----
+  const ERARIO_CODES = {
+    '1001': 'Ritenute su retribuzioni, pensioni e trasferte',
+    '1040': 'Ritenute su redditi di lavoro autonomo',
+    '2001': 'IRES \u2013 saldo',
+    '2002': 'IRES \u2013 acconto prima rata',
+    '2003': 'IRES \u2013 acconto seconda rata',
+    '4001': 'IRPEF \u2013 saldo',
+    '4033': 'IRPEF \u2013 acconto prima rata',
+    '4034': 'IRPEF \u2013 acconto seconda rata',
+    '6012': 'IVA \u2013 versamento mensile, dicembre',
+    '6034': 'IVA \u2013 versamento trimestrale, 4\u00b0 trimestre',
+    '6099': 'IVA \u2013 saldo annuale',
   }
-  function f24Totals(f) {
-    var d = 0, c = 0;
-    f.rows.forEach(function (r) { d += cents(r.debit); c += cents(r.credit); });
-    return { debit: d / 100, credit: c / 100, saldo: (d - c) / 100 };
+  const REGIONI_CODES = {
+    '3800': 'IRAP \u2013 saldo',
+    '3812': 'IRAP \u2013 acconto prima rata',
+    '3813': 'IRAP \u2013 acconto seconda rata',
   }
-  function validateF24(f, balance) {
-    var e = {};
-    if (f.rows.length === 0) e.rows = 'Add at least one row.';
-    f.rows.forEach(function (r, i) {
-      var code = r.code.trim();
-      if (!/^\d{4}$/.test(code)) e['code.' + i] = 'Codice tributo must be 4 digits.';
-      else if (!F24_CODES[code]) e['code.' + i] = 'Unknown codice tributo (not in the demo catalogue).';
-      if (!periodOk(r.period)) e['period.' + i] = 'Use MM/YYYY or YYYY (2020\u20132026).';
-      var d = r.debit.trim() === '' ? 0 : parseAmount(r.debit);
-      var c = r.credit.trim() === '' ? 0 : parseAmount(r.credit);
-      if (d === null) e['debit.' + i] = 'Invalid amount.';
-      if (c === null) e['credit.' + i] = 'Invalid amount.';
-      if (d !== null && c !== null) {
-        if (d === 0 && c === 0) e['debit.' + i] = 'Enter an importo a debito or a credito.';
-        else if (d > 0 && c > 0) e['credit.' + i] = 'Use either debito or credito on a row, not both.';
-      }
-    });
-    if (Object.keys(e).length === 0) {
-      var saldo = f24Totals(f).saldo;
-      if (saldo <= 0) e.saldo = 'Saldo must be greater than zero (credits cannot exceed debits).';
-      else if (saldo > balance) e.saldo = 'Insufficient balance (available ' + eur(balance) + ').';
+  const IMU_CODES = {
+    '3912': 'IMU \u2013 abitazione principale e pertinenze',
+    '3914': 'IMU \u2013 terreni (comune)',
+    '3918': 'IMU \u2013 altri fabbricati (comune)',
+    '3925': 'IMU \u2013 immobili uso produttivo gruppo D (Stato)',
+    '3930': 'IMU \u2013 immobili uso produttivo gruppo D (comune)',
+  }
+
+  const AMOUNTS = [
+    { key: 'debit', label: 'Importo a debito', kind: 'amount' },
+    { key: 'credit', label: 'Importo a credito', kind: 'amount' },
+  ]
+
+  const SECTIONS = [
+    {
+      id: 'erario', title: 'Sezione Erario', short: 'Erario', debitLetter: 'A', creditLetter: 'B', catalogue: ERARIO_CODES,
+      cols: [
+        { key: 'code', label: 'Codice tributo', kind: 'tributo', placeholder: 'e.g. 6012', maxLength: 4 },
+        { key: 'rateazione', label: 'Rateazione / regione / prov. / mese rif.', kind: 'text', placeholder: 'e.g. 0012', maxLength: 4 },
+        { key: 'year', label: 'Anno di riferimento', kind: 'text', placeholder: 'YYYY', maxLength: 4 },
+        ...AMOUNTS,
+      ],
+    },
+    {
+      id: 'inps', title: 'Sezione INPS', short: 'INPS', debitLetter: 'C', creditLetter: 'D',
+      cols: [
+        { key: 'sede', label: 'Codice sede', kind: 'text', placeholder: '4 digits', maxLength: 4 },
+        { key: 'causale', label: 'Causale contributo', kind: 'text', placeholder: 'e.g. DM10', maxLength: 4 },
+        { key: 'matricola', label: 'Matricola / codice INPS', kind: 'text', maxLength: 17 },
+        { key: 'from', label: 'Periodo da', kind: 'text', placeholder: 'MM/YYYY', maxLength: 7 },
+        { key: 'to', label: 'Periodo a', kind: 'text', placeholder: 'MM/YYYY', maxLength: 7 },
+        ...AMOUNTS,
+      ],
+    },
+    {
+      id: 'regioni', title: 'Sezione Regioni', short: 'Regioni', debitLetter: 'E', creditLetter: 'F', catalogue: REGIONI_CODES,
+      cols: [
+        { key: 'regione', label: 'Codice regione', kind: 'text', placeholder: '2 digits', maxLength: 2 },
+        { key: 'code', label: 'Codice tributo', kind: 'tributo', placeholder: 'e.g. 3800', maxLength: 4 },
+        { key: 'rateazione', label: 'Rateazione / mese rif.', kind: 'text', placeholder: 'e.g. 0101', maxLength: 4 },
+        { key: 'year', label: 'Anno di riferimento', kind: 'text', placeholder: 'YYYY', maxLength: 4 },
+        ...AMOUNTS,
+      ],
+    },
+    {
+      id: 'imu', title: 'Sezione IMU e altri tributi locali', short: 'IMU', debitLetter: 'G', creditLetter: 'H', catalogue: IMU_CODES,
+      cols: [
+        { key: 'ente', label: 'Codice ente / comune', kind: 'text', placeholder: 'e.g. G478', maxLength: 4 },
+        { key: 'ravv', label: 'Ravvedimento', kind: 'check' },
+        { key: 'variati', label: 'Immobili variati', kind: 'check' },
+        { key: 'acconto', label: 'Acconto', kind: 'check' },
+        { key: 'saldo', label: 'Saldo', kind: 'check' },
+        { key: 'numImmobili', label: 'Numero immobili', kind: 'text', maxLength: 3 },
+        { key: 'rateazione', label: 'Rateazione / mese rif.', kind: 'text', placeholder: 'e.g. 0101', maxLength: 4 },
+        { key: 'year', label: 'Anno di riferimento', kind: 'text', placeholder: 'YYYY', maxLength: 4 },
+        { key: 'code', label: 'Codice tributo', kind: 'tributo', placeholder: 'e.g. 3918', maxLength: 4 },
+        ...AMOUNTS,
+      ],
+    },
+    {
+      id: 'inail', title: 'Sezione Altri enti previdenziali e assicurativi (INAIL)', short: 'INAIL', debitLetter: 'I', creditLetter: 'L',
+      cols: [
+        { key: 'sede', label: 'Codice sede', kind: 'text', placeholder: '5 digits', maxLength: 5 },
+        { key: 'posizione', label: 'Posizione assicurativa', kind: 'text', placeholder: 'up to 8 digits', maxLength: 8 },
+        { key: 'cc', label: 'Numero c.c.', kind: 'text', maxLength: 2 },
+        { key: 'rif', label: 'Numero di riferimento', kind: 'text', maxLength: 6 },
+        { key: 'causale', label: 'Causale', kind: 'text', placeholder: 'e.g. P', maxLength: 3 },
+        ...AMOUNTS,
+      ],
+    },
+  ]
+
+  const sectionDef = (id           )             => SECTIONS.filter((s) => s.id === id)[0]
+
+  // ---- Form state ----
+  const emptyRow = (def            )         => {
+    const r = {}
+    def.cols.forEach((c) => { r[c.key] = '' })
+    return r
+  }
+  const emptyF24 = ()          => ({
+    taxpayer: {
+      name: companyProfile.legalName, taxCode: companyProfile.codiceFiscale, domicile: companyProfile.registeredOffice, coTaxCode: '', coCode: '',
+    },
+    paymentDate: TODAY,
+    rows: { erario: [emptyRow(sectionDef('erario'))], inps: [], regioni: [], imu: [], inail: [] },
+  })
+
+  const row = (def            , values                        )         => ({ ...emptyRow(def), ...values })
+  // Realistic SME example: IVA + ritenute + INPS + IRAP, with a small credit in compensazione.
+  const sampleF24 = ()          => {
+    const f = emptyF24()
+    f.rows.erario = [
+      row(sectionDef('erario'), { code: '6012', rateazione: '0012', year: '2026', debit: '1860.00' }),
+      row(sectionDef('erario'), { code: '1001', rateazione: '0012', year: '2026', debit: '1236.50' }),
+      row(sectionDef('erario'), { code: '1040', rateazione: '0012', year: '2026', debit: '240.00' }),
+      row(sectionDef('erario'), { code: '6099', year: '2025', credit: '100.00' }),
+    ]
+    f.rows.inps = [
+      row(sectionDef('inps'), { sede: '5800', causale: 'DM10', matricola: '0123456789', from: '12/2026', to: '12/2026', debit: '1480.20' }),
+    ]
+    f.rows.regioni = [
+      row(sectionDef('regioni'), { regione: '10', code: '3800', rateazione: '0101', year: '2025', debit: '620.00' }),
+    ]
+    return f
+  }
+
+  // A row counts as used as soon as one of its fields is filled in; completely empty rows are ignored everywhere.
+  const rowUsed = (def            , r        )          => def.cols.some((c) => (r[c.key] ?? '').trim() !== '')
+  const usedRows = (f         , def            )           => f.rows[def.id].filter((r) => rowUsed(def, r))
+  const sectionUsed = (f         , def            )          => usedRows(f, def).length > 0
+
+  const centsOrZero = (s                    )         => cents(s ?? '')
+
+
+  function sectionTotals(f         , def            )         {
+    let d = 0
+    let c = 0
+    usedRows(f, def).forEach((r) => { d += centsOrZero(r.debit); c += centsOrZero(r.credit) })
+    return { debit: d / 100, credit: c / 100, saldo: (d - c) / 100 }
+  }
+  function f24Totals(f         )                                                   {
+    const sections = {}
+    let d = 0
+    let c = 0
+    SECTIONS.forEach((def) => {
+      const t = sectionTotals(f, def)
+      sections[def.id] = t
+      d += Math.round(t.debit * 100)
+      c += Math.round(t.credit * 100)
+    })
+    return { debit: d / 100, credit: c / 100, saldo: (d - c) / 100, sections }
+  }
+
+  // ---- Validation ----
+
+  const YEAR_FROM = 2015
+  const thisYear = Number(TODAY.slice(0, 4))
+  const pattern = (label        , re        , hint        , required         )       => (v) => {
+    if (v === '') return required ? `${label} is required.` : null
+    return re.test(v) ? null : `${label}: ${hint}.`
+  }
+  const yearRule = (v        )                => {
+    if (v === '') return 'Anno di riferimento is required.'
+    const n = Number(v)
+    return /^\d{4}$/.test(v) && n >= YEAR_FROM && n <= thisYear ? null : `Anno di riferimento: a year between ${YEAR_FROM} and ${thisYear}.`
+  }
+  const monthYear = (label        )       => (v) => {
+    if (v === '') return `${label} is required.`
+    const m = /^(0[1-9]|1[0-2])\/(\d{4})$/.exec(v)
+    return m && Number(m[2]) >= YEAR_FROM && Number(m[2]) <= thisYear ? null : `${label}: use MM/YYYY (${YEAR_FROM}\u2013${thisYear}).`
+  }
+  const tributo = (catalogue                        )       => (v) => {
+    if (!/^\d{4}$/.test(v)) return 'Codice tributo must be 4 digits.'
+    return catalogue[v] ? null : 'Unknown codice tributo (not in the demo catalogue).'
+  }
+  const regionCode = (v) => {
+    if (v === '') return 'Codice regione is required.'
+    return /^\d{2}$/.test(v) && Number(v) >= 1 && Number(v) <= 21 ? null : 'Codice regione: 2 digits, 01\u201321.'
+  }
+
+  const RULES = {
+    'erario.code': tributo(ERARIO_CODES),
+    'erario.rateazione': pattern('Rateazione / mese rif.', /^\d{4}$/, '4 digits, e.g. 0012', false),
+    'erario.year': yearRule,
+    'inps.sede': pattern('Codice sede', /^\d{4}$/, '4 digits', true),
+    'inps.causale': pattern('Causale contributo', /^[A-Z0-9]{2,4}$/i, '2 to 4 letters or digits, e.g. DM10', true),
+    'inps.matricola': pattern('Matricola / codice INPS', /^[A-Z0-9]{1,17}$/i, 'up to 17 letters or digits', true),
+    'inps.from': monthYear('Periodo da'),
+    'inps.to': monthYear('Periodo a'),
+    'regioni.regione': regionCode,
+    'regioni.code': tributo(REGIONI_CODES),
+    'regioni.rateazione': pattern('Rateazione / mese rif.', /^\d{4}$/, '4 digits, e.g. 0101', false),
+    'regioni.year': yearRule,
+    'imu.ente': pattern('Codice ente', /^[A-Z]\d{3}$/i, 'one letter and 3 digits, e.g. G478', true),
+    'imu.numImmobili': pattern('Numero immobili', /^\d{1,3}$/, 'up to 3 digits', false),
+    'imu.rateazione': pattern('Rateazione / mese rif.', /^\d{4}$/, '4 digits, e.g. 0101', false),
+    'imu.year': yearRule,
+    'imu.code': tributo(IMU_CODES),
+    'inail.sede': pattern('Codice sede', /^\d{5}$/, '5 digits', true),
+    'inail.posizione': pattern('Posizione assicurativa', /^\d{1,8}$/, 'up to 8 digits', true),
+    'inail.cc': pattern('Numero c.c.', /^\d{1,2}$/, '1 or 2 digits', false),
+    'inail.rif': pattern('Numero di riferimento', /^\d{1,6}$/, 'up to 6 digits', false),
+    'inail.causale': pattern('Causale', /^[A-Z0-9]{1,3}$/i, '1 to 3 letters or digits', true),
+  }
+
+  const yyyymm = (s        )         => Number(s.slice(3) + s.slice(0, 2))
+
+  function rowErrors(def            , r        )                         {
+    const e = {}
+    def.cols.forEach((c) => {
+      if (c.kind === 'amount' || c.kind === 'check') return
+      const rule = RULES[`${def.id}.${c.key}`]
+      const msg = rule ? rule((r[c.key] ?? '').trim(), r) : null
+      if (msg) e[c.key] = msg
+    })
+    if (def.id === 'inps' && !e.from && !e.to && yyyymm((r.to ?? '').trim()) < yyyymm((r.from ?? '').trim())) e.to = 'Periodo a must not be before periodo da.'
+    if (def.id === 'imu' && r.acconto === 'true' && r.saldo === 'true') e.saldo = 'Choose either acconto or saldo, not both.'
+    const dRaw = (r.debit ?? '').trim()
+    const cRaw = (r.credit ?? '').trim()
+    const d = dRaw === '' ? 0 : parseAmount(dRaw)
+    const c = cRaw === '' ? 0 : parseAmount(cRaw)
+    if (d === null) e.debit = 'Invalid amount.'
+    if (c === null) e.credit = 'Invalid amount.'
+    if (d !== null && c !== null) {
+      if (d === 0 && c === 0) e.debit = 'Enter an importo a debito or a credito.'
+      else if (d > 0 && c > 0) e.credit = 'Use either debito or credito on a row, not both.'
     }
-    return e;
+    return e
   }
-  function summarizeF24(f) {
-    var rows = f.rows.map(function (r) {
-      var amount = cents(r.debit) > 0 ? 'debito ' + eur(cents(r.debit) / 100) : 'credito ' + eur(cents(r.credit) / 100);
-      return ['Codice tributo ' + r.code.trim(), (F24_CODES[r.code.trim()] || '') + ' \u00B7 periodo ' + r.period.trim() + ' \u00B7 ' + amount];
-    });
-    var t = f24Totals(f);
-    return rows.concat([['Totale a debito', eur(t.debit)], ['Totale a credito', eur(t.credit)], ['Saldo da pagare', eur(t.saldo)]]);
+
+  const TAX_CODE = /^(\d{11}|[A-Z0-9]{16})$/i
+  const MAX_DAYS_AHEAD = 60
+  const addDaysIso = (iso        , n        )         => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10)
+
+  function validateF24(f         , balance        )         {
+    const e = {}
+    const t = f.taxpayer
+    if (t.name.trim() === '') e['taxpayer.name'] = 'Name or company name is required.'
+    if (t.taxCode.trim() === '') e['taxpayer.taxCode'] = 'Tax code is required.'
+    else if (!TAX_CODE.test(t.taxCode.trim())) e['taxpayer.taxCode'] = 'Tax code: 11 digits, or 16 characters for an individual.'
+    if (t.domicile.trim() === '') e['taxpayer.domicile'] = 'Fiscal domicile is required.'
+    const co = t.coTaxCode.trim()
+    const coCode = t.coCode.trim()
+    if (co !== '' && !TAX_CODE.test(co)) e['taxpayer.coTaxCode'] = 'Co-obligated tax code: 11 digits, or 16 characters for an individual.'
+    if (co !== '' && coCode === '') e['taxpayer.coCode'] = 'Add the identification code of the co-obligated party.'
+    if (co === '' && coCode !== '') e['taxpayer.coTaxCode'] = 'Add the tax code of the co-obligated party.'
+    if (coCode !== '' && !/^[A-Z0-9]{2}$/i.test(coCode)) e['taxpayer.coCode'] = 'Identification code: 2 characters.'
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.paymentDate) || Number.isNaN(Date.parse(f.paymentDate))) e.paymentDate = 'Enter a valid payment date.'
+    else if (f.paymentDate < TODAY) e.paymentDate = 'The payment date cannot be in the past.'
+    else if (f.paymentDate > addDaysIso(TODAY, MAX_DAYS_AHEAD)) e.paymentDate = `In this demo the payment date can be at most ${MAX_DAYS_AHEAD} days ahead.`
+
+    let anyRow = false
+    SECTIONS.forEach((def) => {
+      f.rows[def.id].forEach((r, i) => {
+        if (!rowUsed(def, r)) return
+        anyRow = true
+        const re = rowErrors(def, r)
+        Object.keys(re).forEach((k) => { e[`${def.id}.${i}.${k}`] = re[k] })
+      })
+    })
+    if (!anyRow) e.rows = 'Fill in at least one row in one of the sections.'
+
+    if (Object.keys(e).length === 0) {
+      const { saldo } = f24Totals(f)
+      if (saldo < 0) e.saldo = 'Credits exceed debits: the saldo finale cannot be negative (simplified demo rule, no refund is requested here).'
+      else if (saldo > balance) e.saldo = `Insufficient balance (available ${eur(balance)}).`
+    }
+    return e
   }
-  function buildF24(f, txs) {
-    var saldo = f24Totals(f).saldo;
-    var reference = nextReference('F24', txs);
-    var tx = { id: nextId(txs), date: TODAY, description: 'F24 \u2013 ' + f.rows.map(function (r) { return r.code.trim(); }).join(', '),
-      counterparty: 'Agenzia Entrate (demo)', category: 'Taxes', amount: -saldo, status: 'to_reconcile', reference: reference };
-    return { tx: tx, receipt: makeReceipt('F24 paid', reference, saldo, summarizeF24(f)) };
+
+  // Non-blocking notes shown live. Simplified demo rules: real compensation checks are done by the tax authority.
+  const CREDIT_WARN_THRESHOLD = 5000
+  function f24Warnings(f         )           {
+    const w = []
+    const t = f24Totals(f)
+    if (t.saldo < 0) w.push('Credits exceed debits: an F24 cannot end with a negative saldo (simplified demo rule).')
+    const credits = f24Totals(f).sections.erario.credit
+    if (credits > CREDIT_WARN_THRESHOLD) {
+      w.push(`Erario credits above ${eur(CREDIT_WARN_THRESHOLD)} in compensazione may need extra checks from your accountant (simplified demo threshold, not a legal rule).`)
+    }
+    return w
   }
+  const ZERO_SALDO_NOTE = 'Saldo zero: an F24 where credits fully offset debits must still be filed, even though no money moves.'
+  const isZeroSaldo = (f         )          => f24Totals(f).saldo === 0 && SECTIONS.some((d) => sectionUsed(f, d))
+
+  // ---- Review, receipt, movement ----
+  const plainBool = (v                    )         => (v === 'true' ? 'yes' : '\u2013')
+  const money = (s                    )         => (cents(s ?? '') > 0 ? eur(cents(s ?? '') / 100) : '\u2013')
+  const dash = (s                    )         => ((s ?? '').trim() === '' ? '\u2013' : (s ?? '').trim())
+
+
+
+  // One clean table per used section, for the review step.
+  function f24Review(f         )                                                                              {
+    const t = f.taxpayer
+    const taxpayer = [
+      ['Contribuente', t.name.trim()], ['Tax code', t.taxCode.trim().toUpperCase()], ['Fiscal domicile', t.domicile.trim()],
+    ]
+    if (t.coTaxCode.trim() !== '') taxpayer.push(['Co-obligated party', `${t.coTaxCode.trim().toUpperCase()} (code ${t.coCode.trim().toUpperCase()})`])
+    taxpayer.push(['Data di versamento', f.paymentDate])
+    const sections = SECTIONS.filter((d) => sectionUsed(f, d)).map((def) => ({
+      id: def.id, title: def.title, debitLetter: def.debitLetter, creditLetter: def.creditLetter, totals: sectionTotals(f, def),
+      head: def.cols.map((c) => c.label),
+      rows: usedRows(f, def).map((r) => def.cols.map((c) => {
+        if (c.kind === 'check') return plainBool(r[c.key])
+        if (c.kind === 'amount') return money(r[c.key])
+        if (c.kind === 'tributo') {
+          const v = (r[c.key] ?? '').trim()
+          return def.catalogue && def.catalogue[v] ? `${v} \u2013 ${def.catalogue[v]}` : dash(v)
+        }
+        return dash(r[c.key])
+      })),
+    }))
+    const all = f24Totals(f)
+    return { taxpayer, sections, totals: { debit: all.debit, credit: all.credit, saldo: all.saldo } }
+  }
+
+  // Flat summary for the receipt.
+  function summarizeF24(f         )                     {
+    const rv = f24Review(f)
+    const rows = [...rv.taxpayer]
+    rv.sections.forEach((s) => {
+      rows.push([s.title, `${s.debitLetter} ${eur(s.totals.debit)} \u00b7 ${s.creditLetter} ${eur(s.totals.credit)} \u00b7 saldo ${eur(s.totals.saldo)}`])
+    })
+    rows.push(['Totale a debito', eur(rv.totals.debit)], ['Totale a credito', eur(rv.totals.credit)], ['Saldo finale', eur(rv.totals.saldo)])
+    return rows
+  }
+
+  function f24Codes(f         )           {
+    const out = []
+    SECTIONS.forEach((def) => {
+      usedRows(f, def).forEach((r) => {
+        const v = (def.id === 'inps' || def.id === 'inail' ? r.causale : r.code) ?? ''
+        const code = v.trim().toUpperCase()
+        if (code !== '' && out.indexOf(code) === -1) out.push(code)
+      })
+    })
+    return out
+  }
+
+  function buildF24(f         , txs      )        {
+    const { saldo } = f24Totals(f)
+    const reference = nextReference('F24', txs)
+    const zero = saldo === 0
+    const tx = {
+      id: nextId(txs), date: TODAY, description: `F24${zero ? ' (saldo zero)' : ''} \u2013 ${f24Codes(f).join(', ')}`,
+      counterparty: 'Agenzia Entrate (demo)', category: 'Taxes', amount: zero ? 0 : -saldo, status: 'to_reconcile', reference,
+    }
+    const rows = summarizeF24(f)
+    if (f.paymentDate > TODAY) rows.push(['Note (demo)', `Recorded today; the debit date is ${f.paymentDate}.`])
+    return { tx, receipt: makeReceipt(zero ? 'F24 a saldo zero filed' : 'F24 paid', reference, saldo, rows) }
+  }
+  // </f24-generated>
 
   // 3. PagoPA notice
   function findNotice(code) {
@@ -2292,7 +2602,9 @@ main:focus { outline: none; }
     var state;
     function fresh() { state = { step: 'form', form: cfg.empty(), errors: {}, receipt: null }; }
     function render() {
-      if (state.step === 'confirm') {
+      if (state.step === 'confirm' && cfg.renderConfirm) {
+        host.replaceChildren(cfg.renderConfirm(state.form, function () { state.step = 'form'; render(); }, confirmPay));
+      } else if (state.step === 'confirm') {
         host.replaceChildren(confirmStep(cfg.confirmTitle, cfg.summarize(state.form), cfg.confirmLabel,
           function () { state.step = 'form'; render(); }, confirmPay));
       } else if (state.step === 'receipt') {
@@ -2360,64 +2672,155 @@ main:focus { outline: none; }
     });
   }
 
+  // ---- F24 guided form (mirrors src/components/payments/F24Flow.tsx) ----
+  var CUTOFF_NOTE = 'Demo cut-off: orders confirmed before 16:30 on a working day are dated the same day, later ones the next working day. Demo rule only, no real bank cut-off applies.';
+  function block(title, kids) { return el('fieldset', { 'class': 'f24-block' }, [el('legend', { text: title })].concat(kids)); }
+
+  function f24ReviewStep(form, onBack, onConfirm) {
+    var rv = f24Review(form), zero = rv.totals.saldo === 0;
+    var kids = [
+      el('h3', { text: 'Confirm F24 payment' }),
+      el('p', { 'class': 'muted', text: 'Check the details, then confirm. This is a demo: no real payment is made.' }),
+      summaryList(rv.taxpayer)
+    ];
+    rv.sections.forEach(function (s) {
+      var table = el('table', { 'class': 'review-table', 'aria-label': s.title + ', summary' }, [
+        el('thead', {}, [el('tr', {}, s.head.map(function (h) { return el('th', { text: h }); }))]),
+        el('tbody', {}, s.rows.map(function (r) { return el('tr', {}, r.map(function (v) { return el('td', { text: v }); })); }))
+      ]);
+      kids.push(el('section', { 'class': 'review-section', 'aria-label': s.title }, [
+        el('h4', { text: s.title }),
+        el('div', { 'class': 'f24-scroll' }, [table]),
+        el('p', { 'class': 'muted', text: 'Totale ' + s.debitLetter + ' ' + eur(s.totals.debit) + ' \u00B7 Totale ' + s.creditLetter + ' ' + eur(s.totals.credit) +
+          ' \u00B7 Saldo ' + s.debitLetter + '-' + s.creditLetter + ' ' + eur(s.totals.saldo) })
+      ]));
+    });
+    kids.push(summaryList([['Totale a debito', eur(rv.totals.debit)], ['Totale a credito', eur(rv.totals.credit)], ['Saldo finale', eur(rv.totals.saldo)]]));
+    if (zero) kids.push(el('p', { 'class': 'muted', text: ZERO_SALDO_NOTE }));
+    var ok = el('button', { 'class': 'action', text: zero ? 'Confirm and file' : 'Confirm and pay' });
+    var back = el('button', { 'class': 'secondary', text: 'Back' });
+    ok.addEventListener('click', onConfirm);
+    back.addEventListener('click', onBack);
+    kids.push(el('div', { 'class': 'form-actions' }, [ok, back]));
+    return el('div', { 'class': 'step f24-review' }, kids);
+  }
+
   function f24Flow() {
     return paymentFlow({
-      empty: function () { return { rows: [copy(EMPTY_F24_ROW)] }; },
+      empty: function () { return emptyF24(); },
       validate: validateF24, summarize: summarizeF24, build: buildF24,
       confirmTitle: 'Confirm F24 payment', confirmLabel: 'Confirm and pay',
+      renderConfirm: f24ReviewStep,
       renderForm: function (state, ctx) {
-        var f = state.form, er = state.errors;
+        var f = state.form, er = state.errors, tp = f.taxpayer;
         var form = flowForm(ctx);
-        form.appendChild(el('p', { 'class': 'muted', text: 'Sezione Erario. Enter each codice tributo with its periodo di riferimento and either an importo a debito or a credito. Demo catalogue only: ' + Object.keys(F24_CODES).join(', ') + '.' }));
-
-        var totals = { debit: el('dd', { 'data-testid': 'f24-debit' }), credit: el('dd', { 'data-testid': 'f24-credit' }), saldo: el('dd', { 'data-testid': 'f24-saldo' }) };
-        function updateTotals() {
-          var t = f24Totals(f);
-          totals.debit.textContent = eur(t.debit); totals.credit.textContent = eur(t.credit); totals.saldo.textContent = eur(t.saldo);
+        form.classList.add('f24-form');
+        var live = { sections: {} };
+        function refresh() {
+          SECTIONS.forEach(function (def) {
+            var t = sectionTotals(f, def), l = live.sections[def.id];
+            l.d.textContent = eur(t.debit); l.c.textContent = eur(t.credit); l.s.textContent = eur(t.saldo);
+          });
+          var tot = f24Totals(f);
+          live.debit.textContent = eur(tot.debit); live.credit.textContent = eur(tot.credit); live.saldo.textContent = eur(tot.saldo);
+          live.zero.hidden = !isZeroSaldo(f);
+          var w = f24Warnings(f);
+          live.warn.replaceChildren.apply(live.warn, w.map(function (m) { return el('li', { text: m }); }));
+          live.warn.hidden = w.length === 0;
         }
+        form.appendChild(el('p', { 'class': 'muted', text: 'Guided F24 ordinario: our own layout following the structure of the form (contribuente, data di versamento, then the sections). Demo only: small catalogues, simplified rules, no real payment.' }));
 
-        var tbody = el('tbody');
-        f.rows.forEach(function (r, i) {
-          function cell(key, label, attrs, onChange) {
-            var inp = el('input', Object.assign({ 'aria-label': label + ', row ' + (i + 1) }, attrs || {}));
-            inp.value = r[key];
-            var err = er[key + '.' + i];
-            if (err) inp.setAttribute('aria-invalid', 'true');
-            inp.addEventListener('input', function () { r[key] = inp.value; if (onChange) onChange(inp.value); updateTotals(); });
-            var td = el('td', {}, [inp]);
-            if (err) td.appendChild(el('div', { 'class': 'error', role: 'alert', text: err }));
-            return td;
-          }
-          var desc = el('div', { 'class': 'muted', text: F24_CODES[r.code.trim()] || '' });
-          var codeTd = cell('code', 'Codice tributo', { inputmode: 'numeric', maxlength: '4' }, function (v) { desc.textContent = F24_CODES[v.trim()] || ''; });
-          codeTd.insertBefore(desc, codeTd.children[1] || null);
-          var rm = el('button', { type: 'button', 'class': 'secondary', 'aria-label': 'Remove row ' + (i + 1), text: '\u2715' });
-          rm.disabled = f.rows.length === 1;
-          rm.addEventListener('click', function () { f.rows.splice(i, 1); ctx.rerender(); });
-          tbody.appendChild(el('tr', {}, [
-            codeTd,
-            cell('period', 'Periodo di riferimento', { placeholder: 'MM/YYYY or YYYY' }),
-            cell('debit', 'Importo a debito', { inputmode: 'decimal' }),
-            cell('credit', 'Importo a credito', { inputmode: 'decimal' }),
-            el('td', {}, [rm])
-          ]));
-        });
-        var head = el('tr', {}, ['Codice tributo', 'Periodo di riferimento', 'Importo a debito (\u20AC)', 'Importo a credito (\u20AC)'].map(function (h) { return el('th', { text: h }); })
-          .concat([el('th', {}, [el('span', { 'class': 'sr-only', text: 'Remove row' })])]));
-        form.appendChild(el('table', { 'class': 'f24-table' }, [el('thead', {}, [head]), tbody]));
-        if (er.rows) form.appendChild(el('div', { 'class': 'error', role: 'alert', text: er.rows }));
-        var add = el('button', { type: 'button', 'class': 'secondary', text: 'Add row' });
-        add.addEventListener('click', function () { f.rows.push(copy(EMPTY_F24_ROW)); ctx.rerender(); });
-        form.appendChild(add);
-
-        form.appendChild(el('dl', { 'class': 'totals', 'aria-live': 'polite' }, [
-          el('div', {}, [el('dt', { text: 'Totale a debito' }), totals.debit]),
-          el('div', {}, [el('dt', { text: 'Totale a credito' }), totals.credit]),
-          el('div', { 'class': 'saldo' }, [el('dt', { text: 'Saldo da pagare' }), totals.saldo])
+        function tpField(id, label, key, hint, extra) {
+          return formField(id, label, inputEl(id, tp[key], er['taxpayer.' + key], function (v) { tp[key] = v; }, extra), er['taxpayer.' + key], hint ? hintEl(hint) : undefined);
+        }
+        form.appendChild(block('Contribuente', [el('div', { 'class': 'f24-grid' }, [
+          tpField('f24-name', 'Name or company name', 'name'),
+          tpField('f24-taxcode', 'Tax code (codice fiscale)', 'taxCode', 'Pre-filled from the synthetic company profile; editable.'),
+          tpField('f24-domicile', 'Fiscal domicile (domicilio fiscale)', 'domicile'),
+          tpField('f24-cotaxcode', 'Co-obligated party tax code (optional)', 'coTaxCode'),
+          tpField('f24-cocode', 'Identification code (optional)', 'coCode', '', { maxlength: '2' })
+        ])]));
+        form.appendChild(block('Data di versamento', [
+          formField('f24-date', 'Payment date (data di versamento)',
+            inputEl('f24-date', f.paymentDate, er.paymentDate, function (v) { f.paymentDate = v; }, { type: 'date', min: TODAY }), er.paymentDate, hintEl(CUTOFF_NOTE))
         ]));
-        updateTotals();
+
+        SECTIONS.forEach(function (def) {
+          var rows = f.rows[def.id], kids = [];
+          if (def.catalogue) {
+            var dl = el('datalist', { id: 'f24-codes-' + def.id });
+            Object.keys(def.catalogue).forEach(function (c) { dl.appendChild(el('option', { value: c, text: def.catalogue[c] })); });
+            kids.push(dl);
+          }
+          if (rows.length === 0) {
+            kids.push(el('p', { 'class': 'muted', text: 'No rows. Leave this section empty if it is not used.' }));
+          } else {
+            var tbody = el('tbody');
+            rows.forEach(function (r, i) {
+              var tr = el('tr');
+              def.cols.forEach(function (c) {
+                var err = er[def.id + '.' + i + '.' + c.key], label = c.label + ', ' + def.short + ' row ' + (i + 1), inp, desc = null;
+                if (c.kind === 'check') {
+                  inp = el('input', { type: 'checkbox', 'aria-label': label });
+                  inp.checked = r[c.key] === 'true';
+                  inp.addEventListener('change', function () { r[c.key] = inp.checked ? 'true' : ''; refresh(); });
+                } else {
+                  var attrs = { 'aria-label': label };
+                  if (c.placeholder) attrs.placeholder = c.placeholder;
+                  if (c.maxLength) attrs.maxlength = String(c.maxLength);
+                  if (c.kind === 'amount') attrs.inputmode = 'decimal';
+                  if (c.kind === 'tributo') attrs.list = 'f24-codes-' + def.id;
+                  if (err) attrs['aria-invalid'] = 'true';
+                  inp = el('input', attrs);
+                  inp.value = r[c.key];
+                  if (c.kind === 'tributo') desc = el('div', { 'class': 'muted', text: def.catalogue[r[c.key].trim()] || '' });
+                  inp.addEventListener('input', function () {
+                    r[c.key] = inp.value;
+                    if (desc) desc.textContent = def.catalogue[inp.value.trim()] || '';
+                    refresh();
+                  });
+                }
+                var td = el('td', {}, [inp]);
+                if (desc) td.appendChild(desc);
+                if (err) td.appendChild(el('div', { 'class': 'error', role: 'alert', text: err }));
+                tr.appendChild(td);
+              });
+              var rm = el('button', { type: 'button', 'class': 'secondary', 'aria-label': 'Remove ' + def.short + ' row ' + (i + 1), text: '\u2715' });
+              rm.addEventListener('click', function () { rows.splice(i, 1); ctx.rerender(); });
+              tr.appendChild(el('td', {}, [rm]));
+              tbody.appendChild(tr);
+            });
+            var head = el('tr', {}, def.cols.map(function (c) { return el('th', { text: c.label + (c.kind === 'amount' ? ' (\u20AC)' : '') }); })
+              .concat([el('th', {}, [el('span', { 'class': 'sr-only', text: 'Remove row' })])]));
+            kids.push(el('div', { 'class': 'f24-scroll' }, [el('table', { 'class': 'f24-table' }, [el('thead', {}, [head]), tbody])]));
+          }
+          var add = el('button', { type: 'button', 'class': 'secondary', 'aria-label': 'Add row, ' + def.short, text: 'Add row' });
+          add.addEventListener('click', function () { rows.push(emptyRow(def)); ctx.rerender(); });
+          kids.push(add);
+          var l = live.sections[def.id] = {
+            d: el('dd', { 'data-testid': 'f24-' + def.id + '-debit' }), c: el('dd', { 'data-testid': 'f24-' + def.id + '-credit' }), s: el('dd', { 'data-testid': 'f24-' + def.id + '-saldo' })
+          };
+          kids.push(el('dl', { 'class': 'totals section-totals' }, [
+            el('div', {}, [el('dt', { text: 'Totale ' + def.debitLetter }), l.d]),
+            el('div', {}, [el('dt', { text: 'Totale ' + def.creditLetter }), l.c]),
+            el('div', {}, [el('dt', { text: 'Saldo ' + def.debitLetter + '-' + def.creditLetter }), l.s])
+          ]));
+          form.appendChild(block(def.title, kids));
+        });
+        if (er.rows) form.appendChild(el('div', { 'class': 'error', role: 'alert', text: er.rows }));
+
+        live.debit = el('dd', { 'data-testid': 'f24-debit' }); live.credit = el('dd', { 'data-testid': 'f24-credit' }); live.saldo = el('dd', { 'data-testid': 'f24-saldo' });
+        form.appendChild(el('dl', { 'class': 'totals', 'aria-live': 'polite' }, [
+          el('div', {}, [el('dt', { text: 'Totale a debito (A+C+E+G+I)' }), live.debit]),
+          el('div', {}, [el('dt', { text: 'Totale a credito (B+D+F+H+L)' }), live.credit]),
+          el('div', { 'class': 'saldo' }, [el('dt', { text: 'Saldo finale' }), live.saldo])
+        ]));
+        live.zero = el('p', { 'class': 'notice-banner', role: 'status', text: ZERO_SALDO_NOTE });
+        live.warn = el('ul', { 'class': 'f24-warnings', role: 'status' });
+        form.appendChild(live.zero); form.appendChild(live.warn);
         if (er.saldo) form.appendChild(el('div', { 'class': 'error', role: 'alert', text: er.saldo }));
-        form.appendChild(formActions('Review F24', function () { state.form = copy(SAMPLE_F24); state.errors = {}; ctx.rerender(); }));
+        refresh();
+        form.appendChild(formActions('Review F24', function () { state.form = sampleF24(); state.errors = {}; ctx.rerender(); }));
         return form;
       }
     });

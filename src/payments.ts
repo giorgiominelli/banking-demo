@@ -13,7 +13,7 @@ export function parseAmount(s: string): number | null {
   if (!/^\d+([.,]\d{1,2})?$/.test(t)) return null
   return Math.round(Number(t.replace(',', '.')) * 100) / 100
 }
-const cents = (s: string) => {
+export const cents = (s: string) => {
   const v = parseAmount(s)
   return v === null ? 0 : Math.round(v * 100)
 }
@@ -22,7 +22,7 @@ export function nextReference(prefix: string, txs: Tx[]): string {
   const n = txs.filter((t) => t.reference?.startsWith(prefix + '-')).length + 1
   return `${prefix}-${TODAY.replace(/-/g, '')}-${String(n).padStart(4, '0')}`
 }
-const nextId = (txs: Tx[]) => 'p' + (txs.filter((t) => t.id.startsWith('p')).length + 1)
+export const nextId = (txs: Tx[]) => 'p' + (txs.filter((t) => t.id.startsWith('p')).length + 1)
 
 // ---------- IBAN ----------
 
@@ -99,84 +99,7 @@ export function buildTransfer(f: TransferForm, txs: Tx[]): Built {
   return { tx, receipt: makeReceipt(f.mode === 'instant' ? 'Instant transfer sent' : 'SEPA transfer sent', reference, amount, summarizeTransfer(f)) }
 }
 
-// ---------- 2. F24 ----------
-
-// Small DEMO catalogue of codici tributo. Verify against the official Agenzia delle Entrate tables before real use.
-export const F24_CODES: Record<string, string> = {
-  '1001': 'Ritenute su retribuzioni, pensioni e trasferte',
-  '1040': 'Ritenute su redditi di lavoro autonomo',
-  '3800': 'IRAP – saldo',
-  '6034': 'IVA – versamento trimestrale, 4° trimestre',
-  '6099': 'IVA – saldo annuale',
-}
-
-export type F24Row = { code: string; period: string; debit: string; credit: string }
-export type F24Form = { rows: F24Row[] }
-export const EMPTY_F24_ROW: F24Row = { code: '', period: '', debit: '', credit: '' }
-export const EMPTY_F24: F24Form = { rows: [{ ...EMPTY_F24_ROW }] }
-export const SAMPLE_F24: F24Form = {
-  rows: [
-    { code: '1001', period: '11/2026', debit: '840.00', credit: '' },
-    { code: '1040', period: '11/2026', debit: '120.00', credit: '' },
-    { code: '6099', period: '2025', debit: '', credit: '100.00' },
-  ],
-}
-
-// Periodo di riferimento: MM/YYYY or YYYY, years 2020–2026.
-const periodOk = (p: string) => {
-  const m = /^(?:(0[1-9]|1[0-2])\/)?(20\d{2})$/.exec(p.trim())
-  return !!m && Number(m[2]) >= 2020 && Number(m[2]) <= 2026
-}
-
-export function f24Totals(f: F24Form) {
-  let d = 0, c = 0
-  for (const r of f.rows) { d += cents(r.debit); c += cents(r.credit) }
-  return { debit: d / 100, credit: c / 100, saldo: (d - c) / 100 }
-}
-
-export function validateF24(f: F24Form, balance: number): Errors {
-  const e: Errors = {}
-  if (f.rows.length === 0) e.rows = 'Add at least one row.'
-  f.rows.forEach((r, i) => {
-    const code = r.code.trim()
-    if (!/^\d{4}$/.test(code)) e[`code.${i}`] = 'Codice tributo must be 4 digits.'
-    else if (!F24_CODES[code]) e[`code.${i}`] = 'Unknown codice tributo (not in the demo catalogue).'
-    if (!periodOk(r.period)) e[`period.${i}`] = 'Use MM/YYYY or YYYY (2020–2026).'
-    const d = r.debit.trim() === '' ? 0 : parseAmount(r.debit)
-    const c = r.credit.trim() === '' ? 0 : parseAmount(r.credit)
-    if (d === null) e[`debit.${i}`] = 'Invalid amount.'
-    if (c === null) e[`credit.${i}`] = 'Invalid amount.'
-    if (d !== null && c !== null) {
-      if (d === 0 && c === 0) e[`debit.${i}`] = 'Enter an importo a debito or a credito.'
-      else if (d > 0 && c > 0) e[`credit.${i}`] = 'Use either debito or credito on a row, not both.'
-    }
-  })
-  if (Object.keys(e).length === 0) {
-    const { saldo } = f24Totals(f)
-    if (saldo <= 0) e.saldo = 'Saldo must be greater than zero (credits cannot exceed debits).'
-    else if (saldo > balance) e.saldo = `Insufficient balance (available ${eur(balance)}).`
-  }
-  return e
-}
-
-export function summarizeF24(f: F24Form): [string, string][] {
-  const rows: [string, string][] = f.rows.map((r) => {
-    const amount = cents(r.debit) > 0 ? `debito ${eur(cents(r.debit) / 100)}` : `credito ${eur(cents(r.credit) / 100)}`
-    return [`Codice tributo ${r.code.trim()}`, `${F24_CODES[r.code.trim()] ?? ''} · periodo ${r.period.trim()} · ${amount}`]
-  })
-  const t = f24Totals(f)
-  return [...rows, ['Totale a debito', eur(t.debit)], ['Totale a credito', eur(t.credit)], ['Saldo da pagare', eur(t.saldo)]]
-}
-
-export function buildF24(f: F24Form, txs: Tx[]): Built {
-  const { saldo } = f24Totals(f)
-  const reference = nextReference('F24', txs)
-  const tx: Tx = {
-    id: nextId(txs), date: TODAY, description: `F24 – ${f.rows.map((r) => r.code.trim()).join(', ')}`,
-    counterparty: 'Agenzia Entrate (demo)', category: 'Taxes', amount: -saldo, status: 'to_reconcile', reference,
-  }
-  return { tx, receipt: makeReceipt('F24 paid', reference, saldo, summarizeF24(f)) }
-}
+// ---------- 2. F24: see src/f24.ts ----------
 
 // ---------- 3. PagoPA notice ----------
 
@@ -269,6 +192,6 @@ export function buildPagoPA(f: PagoPAForm, txs: Tx[]): Built {
 
 // ---------- receipt ----------
 
-function makeReceipt(title: string, reference: string, amount: number, summary: [string, string][]): Receipt {
+export function makeReceipt(title: string, reference: string, amount: number, summary: [string, string][]): Receipt {
   return { reference, date: TODAY, title, amount, rows: [...summary, ['Reference', reference], ['Date', TODAY], ['Status', 'Executed (demo)']] }
 }

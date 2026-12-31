@@ -36,7 +36,7 @@ Eleven sections, all real views over the same synthetic data. The "today" of the
 |---|---|---|
 | **Home** | Account card (balance with hide toggle, December change, IBAN with copy), a mock assistant ("What do you want to do today?") with three shortcuts, balance chart, December summary, recent movements. | Start from what the owner does most: check the balance, jump to a task. The assistant is a scripted mock; no AI service is called. |
 | **Transactions** | 17 movements with search and filters, reconciliation status, and an exceptions panel with suggested matches to accept or reject. | Reconciliation is a first-class workflow, not a column. Uncertain matches go to a short list instead of hiding in the data. |
-| **Payments** | SEPA and instant transfer, F24, PagoPA notice. Each flow validates (IBAN checksum, balance, instant limit, codici tributo, notice code and amount), asks for confirmation, and issues a receipt. | The tax and public-administration flows get the same care as a bank transfer. A payment creates a movement "to reconcile" with a unique reference. |
+| **Payments** | SEPA and instant transfer; F24 as a guided form that follows the F24 ordinario structure (contribuente, payment date, then the Erario, INPS, Regioni, IMU and INAIL sections, with live totals and saldo); PagoPA notice, filled by hand, from a QR code or from a PDF (the PDF reading is simulated and labelled as a demo). Each flow validates (IBAN checksum, balance, instant limit, codici tributo, notice code and amount), asks for confirmation, and issues a receipt. | The tax and public-administration flows get the same care as a bank transfer. A payment creates a movement "to reconcile" with a unique reference. |
 | **Income** | Receivables grouped as overdue, due soon, scheduled; 8-week expected inflow; totals per customer; mock reminders. | Answer "who owes me and when" from the invoices and the bank together. |
 | **Expenses** | Supplier invoices, recurring costs and F24 deadlines by status; 8-week outflow; breakdown by category; mock "schedule payment". | Taxes appear next to supplier bills, because that is how they hit cash. |
 | **Cards** | Team debit cards (physical and virtual): holder, masked number, monthly limit, spend bar, freeze, edit limit, request a new card. | Delegate spending without sharing the main account. |
@@ -46,9 +46,9 @@ Eleven sections, all real views over the same synthetic data. The "today" of the
 | **Accountant** | Read-only view for the accountant, a CSV package (movements, invoices, F24 receipts), and "concept" cards for accounting platforms. | Turn the monthly chase into one export. Integrations are shown as not connected, not faked. |
 | **Settings** | Company profile, users and roles, connected accounts with consent state and reconnect, notifications, AML/KYB refresh status. | The regulatory housekeeping is visible and actionable instead of arriving as an email. |
 
-![Banking Demo, Payments: the F24 tab with codici tributo, periods, amounts and the balance to pay](docs/screenshots/payments-f24.png)
+![Banking Demo, Payments: the guided F24 form with contribuente, payment date and the Erario section](docs/screenshots/payments-f24.png)
 
-*Payments, F24 tab (filled with the sample data): codici tributo, reference period, debit and credit amounts, and the balance to pay.*
+*Payments, F24 tab (sample data): contribuente pre-filled from the synthetic company profile, payment date, and the Erario section with its totals. INPS, Regioni, IMU and INAIL follow below, with a review step per section.*
 
 ![Banking Demo, Invoices: receivables and payables, SDI status and payment status](docs/screenshots/invoices-sdi.png)
 

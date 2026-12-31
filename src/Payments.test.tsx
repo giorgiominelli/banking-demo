@@ -87,58 +87,148 @@ describe('Payments view', () => {
   })
 
   describe('F24', () => {
-    it('breaks the payment down by codice tributo and computes the saldo live', () => {
+    const addRow = (section: string) => fireEvent.click(screen.getByRole('button', { name: `Add row, ${section}` }))
+    const checkbox = (label: string) => fireEvent.click(screen.getByLabelText(label))
+
+    it('is a guided form with a pre-filled contribuente, a payment date and the five sections', () => {
+      openPayments(); openTab('F24')
+      expect(screen.getByLabelText('Name or company name')).toHaveValue('Officina Verde S.r.l.')
+      expect(screen.getByLabelText('Tax code (codice fiscale)')).toHaveValue('00000000000')
+      expect(screen.getByLabelText('Fiscal domicile (domicilio fiscale)')).toHaveValue('Via delle Industrie 12, 06132 Perugia (PG)')
+      expect(screen.getByLabelText('Co-obligated party tax code (optional)')).toHaveValue('')
+      expect(screen.getByLabelText('Identification code (optional)')).toHaveValue('')
+      expect(screen.getByLabelText('Payment date (data di versamento)')).toHaveValue('2027-01-04')
+      expect(screen.getByText(/Demo cut-off: orders confirmed before 16:30/)).toBeInTheDocument()
+      expect(screen.getAllByRole('group').map((g) => g.querySelector('legend')?.textContent).filter(Boolean)).toEqual([
+        'Contribuente', 'Data di versamento', 'Sezione Erario', 'Sezione INPS', 'Sezione Regioni',
+        'Sezione IMU e altri tributi locali', 'Sezione Altri enti previdenziali e assicurativi (INAIL)',
+      ])
+      // only Erario starts with an (empty) row; the other sections are empty until used
+      expect(screen.getByLabelText('Codice tributo, Erario row 1')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Codice sede, INPS row 1')).not.toBeInTheDocument()
+      expect(screen.getAllByText('No rows. Leave this section empty if it is not used.')).toHaveLength(4)
+    })
+
+    it('breaks the payment down by section and computes totals and the saldo live', () => {
       openPayments(); openTab('F24')
       click('Fill sample data')
-      expect(screen.getByTestId('f24-debit')).toHaveTextContent('€ 960,00')
+      expect(screen.getByTestId('f24-erario-debit')).toHaveTextContent('€ 3.336,50')
+      expect(screen.getByTestId('f24-erario-credit')).toHaveTextContent('€ 100,00')
+      expect(screen.getByTestId('f24-erario-saldo')).toHaveTextContent('€ 3.236,50')
+      expect(screen.getByTestId('f24-inps-debit')).toHaveTextContent('€ 1.480,20')
+      expect(screen.getByTestId('f24-regioni-debit')).toHaveTextContent('€ 620,00')
+      expect(screen.getByTestId('f24-imu-debit')).toHaveTextContent('€ 0,00')
+      expect(screen.getByTestId('f24-debit')).toHaveTextContent('€ 5.436,70')
       expect(screen.getByTestId('f24-credit')).toHaveTextContent('€ 100,00')
-      expect(screen.getByTestId('f24-saldo')).toHaveTextContent('€ 860,00')
-      expect(screen.getByText('Ritenute su retribuzioni, pensioni e trasferte')).toBeInTheDocument()
-      change('Importo a debito, row 1', '940.00')
-      expect(screen.getByTestId('f24-saldo')).toHaveTextContent('€ 960,00')
+      expect(screen.getByTestId('f24-saldo')).toHaveTextContent('€ 5.336,70')
+      expect(screen.getByText('IVA – versamento mensile, dicembre')).toBeInTheDocument()
+      expect(screen.getByText('IRAP – saldo')).toBeInTheDocument()
+      change('Importo a debito, Erario row 1', '1000.00')
+      expect(screen.getByTestId('f24-saldo')).toHaveTextContent('€ 4.476,70')
+      expect(screen.getByTestId('f24-erario-debit')).toHaveTextContent('€ 2.476,50')
     })
 
-    it('supports adding and removing rows', () => {
+    it('offers a searchable picker of codici tributo per section', () => {
       openPayments(); openTab('F24')
-      expect(screen.getByRole('button', { name: 'Remove row 1' })).toBeDisabled()
-      click('Add row')
-      expect(screen.getByLabelText('Codice tributo, row 2')).toBeInTheDocument()
-      click('Remove row 2')
-      expect(screen.queryByLabelText('Codice tributo, row 2')).not.toBeInTheDocument()
+      const input = screen.getByLabelText('Codice tributo, Erario row 1')
+      const list = document.getElementById(input.getAttribute('list') ?? '')
+      expect(list?.querySelectorAll('option')).toHaveLength(11)
+      expect(list?.querySelector('option[value="6099"]')).toHaveTextContent('IVA – saldo annuale')
+      addRow('IMU')
+      expect(document.getElementById(screen.getByLabelText('Codice tributo, IMU row 1').getAttribute('list') ?? '')?.querySelectorAll('option')).toHaveLength(5)
     })
 
-    it('shows per-row validation errors and a saldo error', () => {
+    it('supports adding and removing rows in every section', () => {
+      openPayments(); openTab('F24')
+      for (const s of ['Erario', 'INPS', 'Regioni', 'IMU', 'INAIL']) addRow(s)
+      expect(screen.getByLabelText('Codice tributo, Erario row 2')).toBeInTheDocument()
+      expect(screen.getByLabelText('Causale contributo, INPS row 1')).toBeInTheDocument()
+      expect(screen.getByLabelText('Codice regione, Regioni row 1')).toBeInTheDocument()
+      expect(screen.getByLabelText('Numero immobili, IMU row 1')).toBeInTheDocument()
+      expect(screen.getByLabelText('Posizione assicurativa, INAIL row 1')).toBeInTheDocument()
+      click('Remove Erario row 2')
+      expect(screen.queryByLabelText('Codice tributo, Erario row 2')).not.toBeInTheDocument()
+      click('Remove IMU row 1')
+      expect(screen.queryByLabelText('Numero immobili, IMU row 1')).not.toBeInTheDocument()
+    })
+
+    it('shows inline errors for the contribuente, the date and the fields of the sections in use', () => {
       openPayments(); openTab('F24')
       click('Review F24')
-      expect(screen.getByText('Codice tributo must be 4 digits.')).toBeInTheDocument()
-      expect(screen.getByText('Use MM/YYYY or YYYY (2020–2026).')).toBeInTheDocument()
-      expect(screen.getByText('Enter an importo a debito or a credito.')).toBeInTheDocument()
+      expect(screen.getByText('Fill in at least one row in one of the sections.')).toBeInTheDocument()
 
-      change('Codice tributo, row 1', '9999')
-      change('Periodo di riferimento, row 1', '2026')
-      change('Importo a credito, row 1', '50')
+      change('Name or company name', '')
+      change('Tax code (codice fiscale)', 'abc')
+      change('Co-obligated party tax code (optional)', '12345678901')
+      change('Payment date (data di versamento)', '2027-01-03')
+      change('Codice tributo, Erario row 1', '9999')
+      change('Anno di riferimento, Erario row 1', '2030')
+      change('Importo a credito, Erario row 1', '50')
+      addRow('INPS'); addRow('IMU'); addRow('INAIL')
+      change('Codice sede, INPS row 1', '58'); change('Periodo da, INPS row 1', '12/2026'); change('Periodo a, INPS row 1', '11/2026')
+      change('Codice ente / comune, IMU row 1', 'G4'); checkbox('Acconto, IMU row 1'); checkbox('Saldo, IMU row 1')
+      change('Codice sede, INAIL row 1', '12')
       click('Review F24')
-      expect(screen.getByText('Unknown codice tributo (not in the demo catalogue).')).toBeInTheDocument()
-
-      change('Codice tributo, row 1', '6099')
-      click('Review F24')
-      expect(screen.getByText('Saldo must be greater than zero (credits cannot exceed debits).')).toBeInTheDocument()
+      for (const msg of [
+        'Name or company name is required.', 'Tax code: 11 digits, or 16 characters for an individual.', 'Add the identification code of the co-obligated party.',
+        'The payment date cannot be in the past.', 'Unknown codice tributo (not in the demo catalogue).', 'Anno di riferimento: a year between 2015 and 2027.',
+        'Codice sede: 4 digits.', 'Periodo a must not be before periodo da.', 'Codice ente: one letter and 3 digits, e.g. G478.', 'Choose either acconto or saldo, not both.',
+        'Codice sede: 5 digits.', 'Posizione assicurativa is required.', 'Causale is required.',
+      ]) expect(screen.getAllByText(msg).length).toBeGreaterThan(0)
+      expect(screen.queryByRole('heading', { name: 'Confirm F24 payment' })).not.toBeInTheDocument()
     })
 
-    it('goes form → confirmation → receipt and appears in Transactions', () => {
+    it('blocks a negative saldo and explains the zero saldo case', () => {
+      openPayments(); openTab('F24')
+      change('Codice tributo, Erario row 1', '6099'); change('Anno di riferimento, Erario row 1', '2026'); change('Importo a credito, Erario row 1', '50')
+      expect(screen.getByRole('status')).toHaveTextContent(/Credits exceed debits/)
+      click('Review F24')
+      expect(screen.getByText('Credits exceed debits: the saldo finale cannot be negative (simplified demo rule, no refund is requested here).')).toBeInTheDocument()
+
+      addRow('Erario')
+      change('Codice tributo, Erario row 2', '1001'); change('Anno di riferimento, Erario row 2', '2026'); change('Importo a debito, Erario row 2', '50')
+      expect(screen.getByTestId('f24-saldo')).toHaveTextContent('€ 0,00')
+      expect(screen.getByText(/must still be filed, even though no money moves/)).toBeInTheDocument()
+      click('Review F24')
+      expect(screen.getByRole('heading', { name: 'Confirm F24 payment' })).toBeInTheDocument()
+      expect(screen.getByText(/must still be filed/)).toBeInTheDocument()
+      click('Confirm and file')
+      expect(screen.getByRole('heading', { name: /F24 a saldo zero filed/ })).toBeInTheDocument()
+      click('View in Transactions')
+      const row = within(screen.getByRole('table', { name: 'Transactions' })).getAllByRole('row')[1]
+      expect(row).toHaveTextContent('F24 (saldo zero) – 6099, 1001')
+      expect(row).not.toHaveTextContent('-€')
+    })
+
+    it('warns, labelled as a simplified demo rule, about large credits in compensazione', () => {
+      openPayments(); openTab('F24')
+      change('Codice tributo, Erario row 1', '6099'); change('Anno di riferimento, Erario row 1', '2026'); change('Importo a credito, Erario row 1', '6000')
+      expect(screen.getByRole('status')).toHaveTextContent(/above € 5\.000,00.*simplified demo threshold/)
+    })
+
+    it('shows a clean summary table per section in the review step, then issues the receipt and the movement', () => {
       openPayments(); openTab('F24')
       click('Fill sample data')
       click('Review F24')
       expect(screen.getByRole('heading', { name: 'Confirm F24 payment' })).toBeInTheDocument()
-      expect(screen.getByText('Saldo da pagare')).toBeInTheDocument()
+      const erario = screen.getByRole('table', { name: 'Sezione Erario, summary' })
+      expect(within(erario).getAllByRole('row')).toHaveLength(5) // header + 4 rows
+      expect(erario).toHaveTextContent('6012 – IVA – versamento mensile, dicembre')
+      expect(screen.getByRole('table', { name: 'Sezione INPS, summary' })).toHaveTextContent('DM10')
+      expect(screen.getByRole('table', { name: 'Sezione Regioni, summary' })).toHaveTextContent('3800 – IRAP – saldo')
+      expect(screen.queryByRole('table', { name: /IMU/ })).not.toBeInTheDocument()
+      expect(screen.getByText('Saldo finale', { selector: 'dt' })).toBeInTheDocument()
+      click('Back')
+      expect(screen.getByLabelText('Codice tributo, Erario row 1')).toHaveValue('6012')
+      click('Review F24')
       click('Confirm and pay')
       expect(screen.getByRole('heading', { name: /F24 paid/ })).toBeInTheDocument()
       expect(screen.getByText('F24-20270104-0001', { selector: 'dd' })).toBeInTheDocument()
       click('View in Transactions')
       const row = within(screen.getByRole('table', { name: 'Transactions' })).getAllByRole('row')[1]
-      expect(row).toHaveTextContent('F24 – 1001, 1040, 6099')
+      expect(row).toHaveTextContent('F24 – 6012, 1001, 1040, 6099, DM10, 3800')
       expect(row).toHaveTextContent('Agenzia Entrate (demo)')
-      expect(row).toHaveTextContent('-€ 860,00')
+      expect(row).toHaveTextContent('-€ 5.336,70')
     })
   })
 
