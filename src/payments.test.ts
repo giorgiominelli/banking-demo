@@ -71,6 +71,35 @@ describe('PagoPA', () => {
   })
 })
 
+describe('PagoPA QR and PDF intake', () => {
+  it('parses a PagoPA QR payload into notice code, creditor tax code and amount', () => {
+    const r = P.parsePagoPAQr('PAGOPA|002|301000000000000002|99999999901|18600')
+    expect(r).toEqual({ ok: true, form: { notice: '3010 0000 0000 0000 02', taxCode: '99999999901', amount: '186.00' } })
+    expect(P.parsePagoPAQr('  PAGOPA|002|301000000000000003|99999999902|5  ')).toMatchObject({ ok: true, form: { amount: '0.05' } })
+  })
+  it('rejects QR codes that are not PagoPA or are incomplete', () => {
+    expect(P.parsePagoPAQr('https://example.org')).toEqual({ ok: false, error: 'This QR code is not a PagoPA notice.' })
+    const bad = P.parsePagoPAQr('PAGOPA|002|123|99999999901|18600')
+    expect(bad.ok).toBe(false)
+    expect(!bad.ok && bad.error).toMatch(/incomplete or unreadable/)
+    expect(P.parsePagoPAQr('PAGOPA|002|301000000000000002|99999999901|abc')).toMatchObject({ ok: false })
+    expect(P.parsePagoPAQr('')).toMatchObject({ ok: false })
+  })
+  it('sample QR and sample PDF values are valid and match the demo directory', () => {
+    const qr = P.parsePagoPAQr(P.SAMPLE_QR_PAYLOAD)
+    expect(qr.ok && P.validatePagoPA(qr.form, 1000)).toEqual({})
+    expect(P.validatePagoPA(P.SAMPLE_PDF_FORM, 1000)).toEqual({})
+    expect(P.findNotice(P.SAMPLE_QR_PAYLOAD.split('|')[2])?.amount).toBe(96.4)
+  })
+  it('only accepts non-empty PDF files within the size limit', () => {
+    expect(P.pdfFileError({ name: 'avviso.pdf', type: 'application/pdf', size: 1200 })).toBeNull()
+    expect(P.pdfFileError({ name: 'AVVISO.PDF', type: '', size: 1200 })).toBeNull()
+    expect(P.pdfFileError({ name: 'notes.txt', type: 'text/plain', size: 10 })).toMatch(/not a PDF/)
+    expect(P.pdfFileError({ name: 'a.pdf', type: 'application/pdf', size: 0 })).toMatch(/empty/)
+    expect(P.pdfFileError({ name: 'a.pdf', type: 'application/pdf', size: P.MAX_PDF_BYTES + 1 })).toMatch(/10 MB/)
+  })
+})
+
 describe('building payments', () => {
   it('creates uniquely referenced "to reconcile" movements and lowers the balance', () => {
     let txs = transactions

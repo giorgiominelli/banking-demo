@@ -194,6 +194,41 @@ export const SAMPLE_PAGOPA: PagoPAForm = { notice: '3010 0000 0000 0000 02', tax
 export const cleanDigits = (s: string) => s.replace(/\s+/g, '')
 export const findNotice = (code: string) => KNOWN_NOTICES.find((n) => n.code === cleanDigits(code))
 
+// ---- Ways to fill in a notice: QR code and PDF (both simulated or read locally; nothing is uploaded) ----
+
+export const formatNotice = (digits: string) => digits.replace(/(.{4})(?=.)/g, '$1 ')
+
+export type QrResult = { ok: true; form: PagoPAForm } | { ok: false; error: string }
+
+// PagoPA notice QR payload: PAGOPA|<version>|<notice code, 18 digits>|<creditor tax code, 11 digits>|<amount in cents>
+export function parsePagoPAQr(raw: string): QrResult {
+  const parts = raw.trim().split('|')
+  if (parts.length < 5 || parts[0] !== 'PAGOPA') return { ok: false, error: 'This QR code is not a PagoPA notice.' }
+  const [, version, notice, taxCode, amountCents] = parts
+  if (!/^\d{3}$/.test(version) || !/^\d{18}$/.test(notice) || !/^\d{11}$/.test(taxCode) || !/^\d{1,10}$/.test(amountCents)) {
+    return { ok: false, error: 'The PagoPA QR code is incomplete or unreadable. Try again or enter the details by hand.' }
+  }
+  return { ok: true, form: { notice: formatNotice(notice), taxCode, amount: (Number(amountCents) / 100).toFixed(2) } }
+}
+
+// Synthetic sample QR payload (the vehicle-tax notice of the demo directory).
+export const SAMPLE_QR_PAYLOAD = 'PAGOPA|002|301000000000000003|99999999902|9640'
+// What the simulated PDF "extraction" returns: synthetic values, nothing is read from the file.
+export const SAMPLE_PDF_FORM: PagoPAForm = { notice: '3010 0000 0000 0000 02', taxCode: '99999999901', amount: '186.00' }
+
+export const MAX_PDF_BYTES = 10 * 1024 * 1024
+export function pdfFileError(file: { name: string; type: string; size: number }): string | null {
+  const isPdf = file.type === 'application/pdf' || (file.type === '' && /\.pdf$/i.test(file.name))
+  if (!isPdf) return 'That file is not a PDF. Choose a PDF notice (.pdf).'
+  if (file.size === 0) return 'The file is empty and cannot be read. Choose another PDF.'
+  if (file.size > MAX_PDF_BYTES) return 'The file is larger than 10 MB. Choose a smaller PDF.'
+  return null
+}
+
+export const NOTE_QR = 'Pre-filled from the scanned QR code (demo). Check every field before you pay.'
+export const NOTE_QR_SAMPLE = 'Pre-filled from sample QR data (demo: synthetic values). Check every field before you pay.'
+export const NOTE_PDF = 'Demo extraction: nothing was actually read from your file. Synthetic values were filled in to show the flow. Edit them if needed and check every field before you pay.'
+
 export function validatePagoPA(f: PagoPAForm, balance: number): Errors {
   const e: Errors = {}
   if (!/^\d{18}$/.test(cleanDigits(f.notice))) e.notice = 'Notice code must be 18 digits.'

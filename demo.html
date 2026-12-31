@@ -208,6 +208,13 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .tabs { display: flex; gap: var(--space-1); margin: var(--space-3) 0 0; border-bottom: 1px solid var(--color-border); }
 .tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px var(--space-4); font: inherit; color: var(--color-muted); cursor: pointer; }
 .tab.active { color: var(--color-primary-700); border-bottom-color: var(--color-primary-600); font-weight: var(--fw-semibold); }
+.source-picker { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.source-picker .secondary[aria-pressed=true] { background: var(--color-primary-100); border-color: var(--color-primary-600); color: var(--color-primary-800); font-weight: var(--fw-semibold); }
+.source-panel { display: flex; flex-direction: column; gap: var(--space-3); max-width: 520px; }
+.source-panel p { margin: 0; }
+.source-panel input[type=file] { font: inherit; }
+.scan-video { width: 100%; max-width: 480px; border-radius: var(--radius-md); background: var(--color-primary-900); }
+.notice-banner { background: var(--color-primary-50); border: 1px solid var(--color-primary-200); color: var(--color-primary-800); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-4); font-size: var(--fs-base); max-width: 640px; }
 .payments .card[role=tabpanel] { border-top-left-radius: 0; border-top-right-radius: 0; border-top: 0; }
 .f24-table { width: 100%; border-collapse: collapse; margin-bottom: var(--space-2); }
 .f24-table th { text-align: left; font-size: var(--fs-xs); color: var(--color-muted); font-weight: var(--fw-medium); padding: var(--space-1) 6px; }
@@ -2140,6 +2147,97 @@ main:focus { outline: none; }
     return { tx: tx, receipt: makeReceipt('PagoPA notice paid', reference, amount, summarizePagoPA(f)) };
   }
 
+  // ---- Ways to fill in a PagoPA notice (mirror src/payments.ts and src/components/payments/QrScanner.tsx) ----
+  function formatNotice(d) { return d.replace(/(.{4})(?=.)/g, '$1 '); }
+  // QR payload: PAGOPA|<version>|<notice code, 18 digits>|<creditor tax code, 11 digits>|<amount in cents>
+  function parsePagoPAQr(raw) {
+    var p = raw.trim().split('|');
+    if (p.length < 5 || p[0] !== 'PAGOPA') return { ok: false, error: 'This QR code is not a PagoPA notice.' };
+    if (!/^\d{3}$/.test(p[1]) || !/^\d{18}$/.test(p[2]) || !/^\d{11}$/.test(p[3]) || !/^\d{1,10}$/.test(p[4])) {
+      return { ok: false, error: 'The PagoPA QR code is incomplete or unreadable. Try again or enter the details by hand.' };
+    }
+    return { ok: true, form: { notice: formatNotice(p[2]), taxCode: p[3], amount: (Number(p[4]) / 100).toFixed(2) } };
+  }
+  // Synthetic sample QR payload (the vehicle-tax notice of the demo directory).
+  var SAMPLE_QR_PAYLOAD = 'PAGOPA|002|301000000000000003|99999999902|9640';
+  // What the simulated PDF "extraction" returns: synthetic values, nothing is read from the file.
+  var SAMPLE_PDF_FORM = { notice: '3010 0000 0000 0000 02', taxCode: '99999999901', amount: '186.00' };
+  var MAX_PDF_BYTES = 10 * 1024 * 1024;
+  function pdfFileError(file) {
+    var isPdf = file.type === 'application/pdf' || (file.type === '' && /\.pdf$/i.test(file.name));
+    if (!isPdf) return 'That file is not a PDF. Choose a PDF notice (.pdf).';
+    if (file.size === 0) return 'The file is empty and cannot be read. Choose another PDF.';
+    if (file.size > MAX_PDF_BYTES) return 'The file is larger than 10 MB. Choose a smaller PDF.';
+    return null;
+  }
+  var NOTE_QR = 'Pre-filled from the scanned QR code (demo). Check every field before you pay.';
+  var NOTE_QR_SAMPLE = 'Pre-filled from sample QR data (demo: synthetic values). Check every field before you pay.';
+  var NOTE_PDF = 'Demo extraction: nothing was actually read from your file. Synthetic values were filled in to show the flow. Edit them if needed and check every field before you pay.';
+
+  var activeScan = null; // the running camera scan, if any
+  function stopScan() { if (activeScan) { activeScan.stop(); activeScan = null; } }
+  function scanUnavailableReason() {
+    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+      return 'This browser cannot open the camera (or the page is not served over HTTPS).';
+    }
+    if (!window.BarcodeDetector) return 'This browser cannot read QR codes (BarcodeDetector is not available).';
+    return null;
+  }
+  function cameraErrorMessage(err) {
+    var n = err && err.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError') return 'Camera access was denied. Allow the camera in your browser settings, or use the sample QR data.';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'No camera was found on this device.';
+    if (n === 'NotReadableError') return 'The camera is in use by another application.';
+    return 'The camera could not be started.';
+  }
+  // onCode(raw) returns an error message when the code is not usable (scanning goes on) or null when accepted.
+  function qrPanel(onCode, onSample) {
+    var box = el('div', { 'class': 'source-panel' });
+    box.appendChild(el('p', { 'class': 'muted', text: 'Point the camera at the QR code of a PagoPA notice. The image is read in your browser only and is never uploaded anywhere. Demo: no real payment is made.' }));
+    var slot = el('div'), readSlot = el('div');
+    box.appendChild(slot); box.appendChild(readSlot);
+    var sample = el('button', { type: 'button', 'class': 'secondary', text: 'Use sample QR data' });
+    sample.addEventListener('click', onSample);
+    box.appendChild(el('div', { 'class': 'form-actions' }, [sample]));
+    box.appendChild(el('div', { 'class': 'muted', text: 'Sample QR data is synthetic and only for the demo.' }));
+    function problem(msg) { slot.replaceChildren(el('div', { 'class': 'error', role: 'alert', text: msg })); }
+    var why = scanUnavailableReason();
+    if (why) { problem(why); return box; }
+    var status = el('div', { 'class': 'muted', role: 'status', text: 'Starting the camera... allow access when your browser asks.' });
+    var video = el('video', { 'class': 'scan-video', 'aria-label': 'Camera preview', playsinline: '' });
+    video.muted = true; video.hidden = true;
+    slot.appendChild(status); slot.appendChild(video);
+    var stream = null, timer = null, stopped = false;
+    var mine = { stop: function () {
+      stopped = true;
+      if (timer) clearInterval(timer);
+      if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); });
+    } };
+    activeScan = mine;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (s) {
+      if (stopped) { s.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+      stream = s; video.srcObject = s;
+      return Promise.resolve(video.play()).catch(function () {}).then(function () {
+        var det = new window.BarcodeDetector({ formats: ['qr_code'] });
+        video.hidden = false; status.remove();
+        var busy = false;
+        timer = setInterval(function () {
+          if (!video.isConnected) { mine.stop(); if (activeScan === mine) activeScan = null; return; }
+          if (busy) return;
+          busy = true;
+          det.detect(video).then(function (codes) {
+            busy = false;
+            if (codes.length > 0) {
+              var msg = onCode(codes[0].rawValue);
+              readSlot.replaceChildren.apply(readSlot, msg ? [el('div', { 'class': 'error', role: 'alert', text: msg })] : []);
+            }
+          }, function () { busy = false; }); // this frame could not be read: keep trying
+        }, 400);
+      });
+    }).catch(function (err) { mine.stop(); if (activeScan === mine) activeScan = null; problem(cameraErrorMessage(err)); });
+    return box;
+  }
+
   // ---- Payments view (mirrors src/screens/Payments.tsx + src/components/payments/*) ----
   function updateBalance() {
     var b = document.querySelector('[data-testid="available-balance"]');
@@ -2331,7 +2429,51 @@ main:focus { outline: none; }
       validate: validatePagoPA, summarize: summarizePagoPA, build: buildPagoPA,
       confirmTitle: 'Confirm PagoPA payment', confirmLabel: 'Confirm and pay',
       renderForm: function (state, ctx) {
+        stopScan();
         var f = state.form, er = state.errors;
+        state.source = state.source || 'manual';
+        // Every way of filling the notice ends here: the form is pre-filled and shown for review, never paid directly.
+        function prefill(next, why) { state.form = next; state.errors = {}; state.note = why; state.pdfError = null; state.source = 'manual'; ctx.rerender(); }
+        var wrap = el('div');
+        var picker = el('div', { 'class': 'source-picker', role: 'group', 'aria-label': 'How to fill in the notice' });
+        [['manual', 'Enter manually'], ['qr', 'Scan QR code'], ['pdf', 'Upload PDF notice']].forEach(function (s) {
+          var b = el('button', { type: 'button', 'class': 'secondary', 'aria-pressed': state.source === s[0] ? 'true' : 'false', text: s[1] });
+          b.addEventListener('click', function () { state.source = s[0]; state.pdfError = null; ctx.rerender(); });
+          picker.appendChild(b);
+        });
+        wrap.appendChild(picker);
+        if (state.note) wrap.appendChild(el('div', { 'class': 'notice-banner', role: 'status', text: state.note }));
+
+        if (state.source === 'qr') {
+          wrap.appendChild(qrPanel(function (raw) {
+            var r = parsePagoPAQr(raw);
+            if (!r.ok) return r.error;
+            prefill(r.form, NOTE_QR);
+            return null;
+          }, function () {
+            var r = parsePagoPAQr(SAMPLE_QR_PAYLOAD);
+            if (r.ok) prefill(r.form, NOTE_QR_SAMPLE);
+          }));
+          return wrap;
+        }
+        if (state.source === 'pdf') {
+          var input = el('input', { id: 'pp-pdf', type: 'file', accept: 'application/pdf,.pdf' });
+          if (state.pdfError) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', 'pp-pdf-error'); }
+          input.addEventListener('change', function () {
+            var file = input.files && input.files[0];
+            if (!file) return;
+            var err = pdfFileError(file);
+            if (err) { state.pdfError = err; input.value = ''; ctx.rerender(); return; }
+            prefill(copy(SAMPLE_PDF_FORM), NOTE_PDF);
+          });
+          wrap.appendChild(el('div', { 'class': 'source-panel' }, [
+            el('p', { 'class': 'muted', text: 'Choose the PDF of a PagoPA notice. The file is processed in your browser only and is never uploaded anywhere.' }),
+            el('p', { 'class': 'muted', text: 'Demo: no text is extracted from your file. Synthetic values are filled in, labelled as a demo extraction, for you to review.' }),
+            formField('pp-pdf', 'PDF notice file', input, state.pdfError)
+          ]));
+          return wrap;
+        }
+
         var form = flowForm(ctx);
         function noticeHint() {
           var k = findNotice(f.notice);
@@ -2346,7 +2488,8 @@ main:focus { outline: none; }
         form.appendChild(formField('pp-amount', 'Amount (EUR)',
           inputEl('pp-amount', f.amount, er.amount, function (v) { f.amount = v; }, { inputmode: 'decimal' }), er.amount));
         form.appendChild(formActions('Review payment', function () { state.form = copy(SAMPLE_PAGOPA); state.errors = {}; ctx.rerender(); }));
-        return form;
+        wrap.appendChild(form);
+        return wrap;
       }
     });
   }
@@ -2371,6 +2514,7 @@ main:focus { outline: none; }
         b.addEventListener('click', function () { tab = t[0]; render(); });
         return b;
       }));
+      stopScan();
       panel.setAttribute('aria-labelledby', 'tab-' + tab);
       panel.replaceChildren(TABS.filter(function (t) { return t[0] === tab; })[0][2]());
     }
