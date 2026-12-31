@@ -4,6 +4,8 @@ A concept for a business account that speaks the language Italian small business
 
 It is a clickable demo, not a product. There is no backend, no real bank connection and no real data: the company ("Officina Verde S.r.l."), people, IBANs and cards are all invented, and every action that would touch the outside world is labelled as a mock.
 
+**Live demo: https://giorgiominelli.github.io/banking-demo/demo.html**
+
 - **Try it with zero setup:** open [`demo.html`](demo.html) in a browser. One file, works offline, no dependencies.
 - **Run the React app:** `npm install`, then `npm run dev` (also `npm test`, `npm run build`).
 
