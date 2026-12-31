@@ -271,11 +271,13 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .icon-btn:hover { background: var(--overlay-3); }
 .chip { display: inline-block; align-self: flex-start; border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .chip-light { background: var(--overlay-2); color: var(--color-on-primary); }
-.account-iban { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-3); margin-top: auto; padding-top: var(--space-3); }
+.account-iban { margin-top: auto; padding-top: var(--space-3); }
+.iban-row { display: flex; align-items: center; gap: var(--space-2); }
 .account-iban .account-label { margin-top: 0; }
 .iban-value { font-variant-numeric: tabular-nums; font-size: 15px; letter-spacing: 0.03em; }
-.pill-light { border: 0; border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font: inherit; font-weight: var(--fw-semibold); background: var(--color-surface); color: var(--color-primary-700); cursor: pointer; }
-.pill-light:hover { background: var(--color-primary-100); }
+/* Discreet copy icon next to the IBAN: white at reduced opacity, full on hover, focus or after copying. */
+.copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-on-primary); opacity: 0.6; cursor: pointer; }
+.copy-btn:hover, .copy-btn:focus-visible, .copy-btn.copied { opacity: 1; }
 .account-status { min-height: 1.2em; font-size: var(--fs-xs); color: var(--on-brand-muted); }
 .assistant-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-md); }
 .assistant-panel h2 { margin: 0; font-size: var(--fs-xl); }
@@ -300,7 +302,7 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var(--focus-ring); }
 .tab:focus-visible { outline-offset: -3px; border-radius: var(--radius-sm); }
 .nav:focus-visible { outline-color: var(--color-primary-300); }
-.icon-btn:focus-visible, .pill-light:focus-visible, .assistant-note button:focus-visible { outline-color: var(--color-on-primary); }
+.icon-btn:focus-visible, .copy-btn:focus-visible, .assistant-note button:focus-visible { outline-color: var(--color-on-primary); }
 .skip-link { position: absolute; left: var(--space-4); top: -64px; z-index: 20; background: var(--color-primary-900); color: var(--color-on-primary); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); font-weight: var(--fw-semibold); text-decoration: none; }
 .skip-link:focus { top: var(--space-3); outline-color: var(--color-primary-300); }
 main:focus { outline: none; }
@@ -3748,6 +3750,16 @@ main:focus { outline: none; }
     return Promise.resolve(legacy());
   }
 
+  function copyIcon(done) {
+    var s = svg('svg', { viewBox: '0 0 24 24', width: 16, height: 16, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+    if (done) {
+      s.appendChild(svg('polyline', { points: '20 6 9 17 4 12' }));
+    } else {
+      s.appendChild(svg('path', { d: 'M9 9h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z' }));
+      s.appendChild(svg('path', { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' }));
+    }
+    return s;
+  }
   function eyeIcon(off) {
     var s = svg('svg', { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
     if (off) {
@@ -3767,7 +3779,7 @@ main:focus { outline: none; }
     var toggle = el('button', { type: 'button', 'class': 'icon-btn' });
     var chip = el('div', { 'class': 'chip chip-light', 'data-testid': 'balance-change' });
     var status = el('div', { role: 'status', 'class': 'account-status' });
-    var copyBtn = el('button', { type: 'button', 'class': 'pill-light', 'aria-label': 'Copy IBAN', text: 'Copy' });
+    var copyBtn = el('button', { type: 'button', 'class': 'copy-btn', 'aria-label': 'Copy IBAN', title: 'Copy IBAN' }, [copyIcon(false)]);
     function render() {
       amount.textContent = hidden ? '\u20AC \u2022\u2022\u2022\u2022\u2022\u2022' : eur(balance);
       toggle.setAttribute('aria-pressed', hidden ? 'true' : 'false');
@@ -3779,10 +3791,12 @@ main:focus { outline: none; }
     toggle.addEventListener('click', function () { hidden = !hidden; render(); });
     copyBtn.addEventListener('click', function () {
       copyText(company.iban).then(function (ok) {
-        copyBtn.textContent = ok ? 'Copied \u2713' : 'Copy';
+        copyBtn.className = ok ? 'copy-btn copied' : 'copy-btn';
+        copyBtn.title = ok ? 'Copied' : 'Copy IBAN';
+        copyBtn.replaceChildren(copyIcon(ok));
         status.textContent = ok ? 'IBAN copied to the clipboard.' : 'Could not copy: select the IBAN and copy it manually.';
         clearTimeout(copyTimer);
-        copyTimer = setTimeout(function () { copyBtn.textContent = 'Copy'; status.textContent = ''; }, 2500);
+        copyTimer = setTimeout(function () { copyBtn.className = 'copy-btn'; copyBtn.title = 'Copy IBAN'; copyBtn.replaceChildren(copyIcon(false)); status.textContent = ''; }, 2500);
       });
     });
     render();
@@ -3792,7 +3806,7 @@ main:focus { outline: none; }
       el('div', { 'class': 'account-label', text: 'Available balance' }),
       el('div', { 'class': 'account-balance-row' }, [amount, toggle]),
       chip,
-      el('div', { 'class': 'account-iban' }, [el('div', {}, [el('span', { 'class': 'account-label', text: 'IBAN' }), el('div', { 'class': 'iban-value', text: company.iban })]), copyBtn]),
+      el('div', { 'class': 'account-iban' }, [el('span', { 'class': 'account-label', text: 'IBAN' }), el('div', { 'class': 'iban-row' }, [el('div', { 'class': 'iban-value', text: company.iban }), copyBtn])]),
       status
     ]);
   }

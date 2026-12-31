@@ -263,11 +263,13 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .icon-btn:hover { background: var(--overlay-3); }
 .chip { display: inline-block; align-self: flex-start; border-radius: var(--radius-pill); padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .chip-light { background: var(--overlay-2); color: var(--color-on-primary); }
-.account-iban { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-3); margin-top: auto; padding-top: var(--space-3); }
+.account-iban { margin-top: auto; padding-top: var(--space-3); }
+.iban-row { display: flex; align-items: center; gap: var(--space-2); }
 .account-iban .account-label { margin-top: 0; }
 .iban-value { font-variant-numeric: tabular-nums; font-size: 15px; letter-spacing: 0.03em; }
-.pill-light { border: 0; border-radius: var(--radius-pill); padding: var(--space-2) var(--space-4); font: inherit; font-weight: var(--fw-semibold); background: var(--color-surface); color: var(--color-primary-700); cursor: pointer; }
-.pill-light:hover { background: var(--color-primary-100); }
+/* Discreet copy icon next to the IBAN: white at reduced opacity, full on hover, focus or after copying. */
+.copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-on-primary); opacity: 0.6; cursor: pointer; }
+.copy-btn:hover, .copy-btn:focus-visible, .copy-btn.copied { opacity: 1; }
 .account-status { min-height: 1.2em; font-size: var(--fs-xs); color: var(--on-brand-muted); }
 .assistant-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow-md); }
 .assistant-panel h2 { margin: 0; font-size: var(--fs-xl); }
@@ -292,7 +294,7 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 input:focus-visible, select:focus-visible { outline-offset: 0; border-color: var(--focus-ring); }
 .tab:focus-visible { outline-offset: -3px; border-radius: var(--radius-sm); }
 .nav:focus-visible { outline-color: var(--color-primary-300); }
-.icon-btn:focus-visible, .pill-light:focus-visible, .assistant-note button:focus-visible { outline-color: var(--color-on-primary); }
+.icon-btn:focus-visible, .copy-btn:focus-visible, .assistant-note button:focus-visible { outline-color: var(--color-on-primary); }
 .skip-link { position: absolute; left: var(--space-4); top: -64px; z-index: 20; background: var(--color-primary-900); color: var(--color-on-primary); padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill); font-weight: var(--fw-semibold); text-decoration: none; }
 .skip-link:focus { top: var(--space-3); outline-color: var(--color-primary-300); }
 main:focus { outline: none; }

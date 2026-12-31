@@ -44,6 +44,16 @@ describe('Home top area', () => {
     expect(screen.getByTestId('balance')).toHaveTextContent('€ 43.437,95')
   })
 
+  it('shows a discreet copy icon next to the IBAN, not a text button', () => {
+    render(<App />)
+    const btn = screen.getByRole('button', { name: 'Copy IBAN' })
+    expect(btn).toHaveClass('copy-btn')
+    expect(btn).toHaveAttribute('title', 'Copy IBAN')
+    expect(btn).toHaveTextContent('')
+    expect(btn.querySelectorAll('svg path')).toHaveLength(2) // two overlapping sheets
+    expect(btn.closest('.iban-row')).toHaveTextContent('IT00 X000 0000 0000 0000 0000 000')
+  })
+
   it('copies the IBAN to the clipboard', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
@@ -51,7 +61,10 @@ describe('Home top area', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Copy IBAN' })) })
     expect(writeText).toHaveBeenCalledWith('IT00 X000 0000 0000 0000 0000 000')
     expect(screen.getByText('IBAN copied to the clipboard.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Copy IBAN' })).toHaveTextContent('Copied')
+    const copyBtn = screen.getByRole('button', { name: 'Copy IBAN' })
+    expect(copyBtn).toHaveClass('copied')
+    expect(copyBtn).toHaveAttribute('title', 'Copied')
+    expect(copyBtn.querySelector('polyline')).not.toBeNull() // the icon is a check for a moment
   })
 
   it('says so when the IBAN cannot be copied', async () => {

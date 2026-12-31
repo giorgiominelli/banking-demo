@@ -11,6 +11,14 @@ function EyeIcon({ off }: { off: boolean }) {
   )
 }
 
+function CopyIcon({ done }: { done: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {done ? (<polyline points="20 6 9 17 4 12" />) : (<><path d="M9 9h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>)}
+    </svg>
+  )
+}
+
 type Props = { balance: number; change: number; pct: number }
 
 export default function AccountCard({ balance, change, pct }: Props) {
@@ -44,8 +52,13 @@ export default function AccountCard({ balance, change, pct }: Props) {
         {hidden ? '••••' : `${eur(Math.abs(change))} (${pctText(Math.abs(pct))})`} in December
       </div>
       <div className="account-iban">
-        <div><span className="account-label">IBAN</span><div className="iban-value">{company.iban}</div></div>
-        <button type="button" className="pill-light" aria-label="Copy IBAN" onClick={copy}>{copied === 'ok' ? 'Copied ✓' : 'Copy'}</button>
+        <span className="account-label">IBAN</span>
+        <div className="iban-row">
+          <div className="iban-value">{company.iban}</div>
+          <button type="button" className={copied === 'ok' ? 'copy-btn copied' : 'copy-btn'} aria-label="Copy IBAN" title={copied === 'ok' ? 'Copied' : 'Copy IBAN'} onClick={copy}>
+            <CopyIcon done={copied === 'ok'} />
+          </button>
+        </div>
       </div>
       <div role="status" className="account-status">{copied === 'ok' ? 'IBAN copied to the clipboard.' : copied === 'fail' ? 'Could not copy: select the IBAN and copy it manually.' : ''}</div>
     </section>
