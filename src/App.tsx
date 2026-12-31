@@ -77,7 +77,7 @@ export default function App() {
             <Settings />
           ) : active === 'Payments' ? (
             <Payments initialTab={view.flow} txs={txs} onPay={onPay} onViewTransactions={(reference) => setView({ item: 'Transactions', query: reference })} />
-          ) : active === 'Invoices (SDI)' ? (
+          ) : active === 'Invoices' ? (
             <Invoices invoices={invoices} txs={txs} onShowMovement={(t) => setView({ item: 'Transactions', query: t.description })} />
           ) : (
             <div className="card">

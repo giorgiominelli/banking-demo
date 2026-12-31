@@ -6,7 +6,7 @@ export const NAV_ITEMS = [
   'Expenses',
   'Cards',
   'Virtual IBANs',
-  'Invoices (SDI)',
+  'Invoices',
   'Cash flow',
   'Accountant',
   'Settings',

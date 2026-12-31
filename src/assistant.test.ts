@@ -13,7 +13,7 @@ describe('mock assistant', () => {
   it('understands free text, including Italian terms', () => {
     expect(interpret('I need to pay an avviso').flow).toBe('pagopa')
     expect(interpret('devo fare un bonifico').flow).toBe('transfer')
-    expect(interpret('show my invoices').section).toBe('Invoices (SDI)')
+    expect(interpret('show my invoices').section).toBe('Invoices')
     expect(interpret('create a virtual IBAN').section).toBe('Virtual IBANs')
     expect(interpret('forecast for next weeks').section).toBe('Cash flow')
     expect(interpret('send the csv to my commercialista').section).toBe('Accountant')

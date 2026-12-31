@@ -1054,7 +1054,7 @@ main:focus { outline: none; }
     "lastViewed": "2026-12-28",
     "scope": [
       "Bank movements",
-      "Invoices (SDI)",
+      "Invoices",
       "F24 receipts"
     ]
   };
@@ -1416,7 +1416,7 @@ main:focus { outline: none; }
     "taxCode": "99999999901",
     "amount": "186.00"
   };
-  var navItems = ['Home', 'Transactions', 'Payments', 'Income', 'Expenses', 'Cards', 'Virtual IBANs', 'Invoices (SDI)', 'Cash flow', 'Accountant', 'Settings'];
+  var navItems = ['Home', 'Transactions', 'Payments', 'Income', 'Expenses', 'Cards', 'Virtual IBANs', 'Invoices', 'Cash flow', 'Accountant', 'Settings'];
   var placeholders = {
   };
 
@@ -1826,7 +1826,7 @@ main:focus { outline: none; }
     var filters = Object.assign({}, NO_INVOICE_FILTERS);
     var selectedId = null;
     var root = el('div', { 'class': 'invoices' });
-    root.appendChild(el('h1', { text: 'Invoices (SDI)' }));
+    root.appendChild(el('h1', { text: 'Invoices' }));
 
     var tiles = el('section', { 'class': 'tiles', 'aria-label': 'Invoice summary' });
     root.appendChild(tiles);
@@ -3275,7 +3275,7 @@ main:focus { outline: none; }
     }
     root.appendChild(el('section', { 'class': 'tiles', 'aria-label': 'Shared data summary' }, [
       tile('Movements', s.movements.count, s.movements.reconciled + ' reconciled \u00B7 ' + s.movements.open + ' open', 'acc-movements'),
-      tile('Invoices (SDI)', s.invoices.count, s.invoices.issued + ' issued \u00B7 ' + s.invoices.received + ' received', 'acc-invoices'),
+      tile('Invoices', s.invoices.count, s.invoices.issued + ' issued \u00B7 ' + s.invoices.received + ' received', 'acc-invoices'),
       tile('F24 receipts', s.f24.count, eur(s.f24.total) + ' paid', 'acc-f24')
     ]));
     root.appendChild(el('section', { 'class': 'card', 'aria-labelledby': 'acc-ready-title' }, [
@@ -3698,7 +3698,7 @@ main:focus { outline: none; }
     { re: /virtual iban|vibans?/, section: 'Virtual IBANs', reply: 'I opened Virtual IBANs: you can create a new one at the bottom of the page.' },
     { re: /\bcards?\b|\bcarta\b|\bcarte\b/, section: 'Cards', reply: 'I opened Cards: you can request a new physical or virtual card at the bottom of the page.' },
     { re: /transfer|bonifico|send money|wire|sepa|make a payment/, section: 'Payments', flow: 'transfer', reply: 'Ok, a new transfer. I opened Payments on the transfer tab: add the beneficiary IBAN and the amount.' },
-    { re: /invoice|fattur|sdi/, section: 'Invoices (SDI)', reply: 'I opened Invoices (SDI): issued and received e-invoices with their payment status.' },
+    { re: /invoice|fattur|sdi/, section: 'Invoices', reply: 'I opened Invoices: issued and received e-invoices with their payment status.' },
     { re: /forecast|cash ?flow|liquidity/, section: 'Cash flow', reply: 'I opened Cash flow: the 13-week liquidity forecast, expected and prudent.' },
     { re: /accountant|commercialista|export|csv/, section: 'Accountant', reply: 'I opened Accountant: the read-only shared view and the CSV export package.' },
     { re: /receivable|income|get paid|customer/, section: 'Income', reply: 'I opened Income: invoices to collect, grouped by status.' },
@@ -3840,7 +3840,7 @@ main:focus { outline: none; }
     view.replaceChildren(
       name === 'Home' ? homeView()
       : name === 'Transactions' ? transactionsView(query)
-      : name === 'Invoices (SDI)' ? invoicesView()
+      : name === 'Invoices' ? invoicesView()
       : name === 'Payments' ? paymentsView(query)
       : name === 'Income' ? incomeView()
       : name === 'Expenses' ? expensesView()

@@ -3,15 +3,15 @@ import App from './App'
 
 function openInvoices() {
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Invoices (SDI)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Invoices' }))
   return screen.getByRole('table', { name: 'Invoices' })
 }
 const bodyRows = (table: HTMLElement) => within(table).getAllByRole('row').slice(1)
 
-describe('Invoices (SDI) view', () => {
+describe('Invoices view', () => {
   it('lists issued and received invoices with SDI and payment status', () => {
     const table = openInvoices()
-    expect(screen.getByRole('heading', { name: 'Invoices (SDI)' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Invoices' })).toBeInTheDocument()
     expect(bodyRows(table)).toHaveLength(25)
     expect(within(table).getAllByText('Delivered').length).toBeGreaterThan(0)
     expect(within(table).getAllByText('Sent')).toHaveLength(1)
@@ -83,7 +83,7 @@ describe('Invoices (SDI) view', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Transactions' }))
     fireEvent.click(screen.getByRole('button', { name: /Accept match for Bonifico – unclear reference/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Invoices (SDI)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Invoices' }))
     const row = within(screen.getByRole('table', { name: 'Invoices' })).getByRole('row', { name: /2026\/116/ })
     expect(within(row).getByText('Paid')).toBeInTheDocument()
     expect(screen.getByTestId('overdue-count')).toHaveTextContent('5')

@@ -186,7 +186,7 @@ export const accountant = {
   access: 'Read-only' as const,
   sharedSince: '2026-03-01',
   lastViewed: '2026-12-28',
-  scope: ['Bank movements', 'Invoices (SDI)', 'F24 receipts'],
+  scope: ['Bank movements', 'Invoices', 'F24 receipts'],
 }
 
 export type Integration = { id: string; name: string; summary: string }

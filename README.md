@@ -41,7 +41,7 @@ Eleven sections, all real views over the same synthetic data. The "today" of the
 | **Expenses** | Supplier invoices, recurring costs and F24 deadlines by status; 8-week outflow; breakdown by category; mock "schedule payment". | Taxes appear next to supplier bills, because that is how they hit cash. |
 | **Cards** | Team debit cards (physical and virtual): holder, masked number, monthly limit, spend bar, freeze, edit limit, request a new card. | Delegate spending without sharing the main account. |
 | **Virtual IBANs** | One IBAN per customer or purpose, with collected totals and reconciliation status; create new ones. | Incoming money identifies itself, so matching it to an invoice is easy. |
-| **Invoices (SDI)** | 25 invoices, issued and received, with SDI status, net/VAT detail and the linked bank movement. | Payment status (paid, partially paid, overdue) is **derived** from bank movements, never typed in. |
+| **Invoices** | 25 invoices, issued and received, with SDI status, net/VAT detail and the linked bank movement. | Payment status (paid, partially paid, overdue) is **derived** from bank movements, never typed in. |
 | **Cash flow** | 13-week liquidity forecast, expected vs prudent scenario, lowest point. | Simple, explainable rules (the prudent case delays receivables by four weeks and drops overdue ones) rather than a model nobody can question. |
 | **Accountant** | Read-only view for the accountant, a CSV package (movements, invoices, F24 receipts), and "concept" cards for accounting platforms. | Turn the monthly chase into one export. Integrations are shown as not connected, not faked. |
 | **Settings** | Company profile, users and roles, connected accounts with consent state and reconnect, notifications, AML/KYB refresh status. | The regulatory housekeeping is visible and actionable instead of arriving as an email. |
@@ -50,9 +50,9 @@ Eleven sections, all real views over the same synthetic data. The "today" of the
 
 *Payments, F24 tab (filled with the sample data): codici tributo, reference period, debit and credit amounts, and the balance to pay.*
 
-![Banking Demo, Invoices (SDI): receivables and payables, SDI status and payment status](docs/screenshots/invoices-sdi.png)
+![Banking Demo, Invoices: receivables and payables, SDI status and payment status](docs/screenshots/invoices-sdi.png)
 
-*Invoices (SDI): issued and received invoices with the SDI status next to the payment status derived from the bank movements.*
+*Invoices: issued and received invoices with the SDI status next to the payment status derived from the bank movements.*
 
 ## Product trade-offs
 

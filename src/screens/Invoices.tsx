@@ -20,7 +20,7 @@ export default function Invoices({ invoices, txs, onShowMovement }: Props) {
 
   return (
     <div className="invoices">
-      <h1>Invoices (SDI)</h1>
+      <h1>Invoices</h1>
 
       <section className="tiles" aria-label="Invoice summary">
         <div className="tile"><div className="muted">Receivables outstanding</div><div className="tile-value">{eur(summary.receivables)}</div></div>

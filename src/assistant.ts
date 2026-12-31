@@ -14,7 +14,7 @@ const RULES: Rule[] = [
   { re: /virtual iban|vibans?/, section: 'Virtual IBANs', reply: 'I opened Virtual IBANs: you can create a new one at the bottom of the page.' },
   { re: /\bcards?\b|\bcarta\b|\bcarte\b/, section: 'Cards', reply: 'I opened Cards: you can request a new physical or virtual card at the bottom of the page.' },
   { re: /transfer|bonifico|send money|wire|sepa|make a payment/, section: 'Payments', flow: 'transfer', reply: 'Ok, a new transfer. I opened Payments on the transfer tab: add the beneficiary IBAN and the amount.' },
-  { re: /invoice|fattur|sdi/, section: 'Invoices (SDI)', reply: 'I opened Invoices (SDI): issued and received e-invoices with their payment status.' },
+  { re: /invoice|fattur|sdi/, section: 'Invoices', reply: 'I opened Invoices: issued and received e-invoices with their payment status.' },
   { re: /forecast|cash ?flow|liquidity/, section: 'Cash flow', reply: 'I opened Cash flow: the 13-week liquidity forecast, expected and prudent.' },
   { re: /accountant|commercialista|export|csv/, section: 'Accountant', reply: 'I opened Accountant: the read-only shared view and the CSV export package.' },
   { re: /receivable|income|get paid|customer/, section: 'Income', reply: 'I opened Income: invoices to collect, grouped by status.' },

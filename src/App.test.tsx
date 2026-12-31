@@ -6,7 +6,7 @@ describe('App smoke test', () => {
     render(<App />)
     expect(document.querySelector('.sidebar .brand')).toHaveTextContent('Banking Demo')
     expect(screen.queryByText(/ContoChiaro/)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Invoices (SDI)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Invoices' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument()
     expect(screen.getByText('Recent transactions')).toBeInTheDocument()
   })

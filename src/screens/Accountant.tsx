@@ -51,7 +51,7 @@ export default function Accountant({ invoices, txs }: Props) {
           <div className="muted">{s.movements.reconciled} reconciled · {s.movements.open} open</div>
         </div>
         <div className="tile">
-          <div className="muted">Invoices (SDI)</div>
+          <div className="muted">Invoices</div>
           <div className="tile-value" data-testid="acc-invoices">{s.invoices.count}</div>
           <div className="muted">{s.invoices.issued} issued · {s.invoices.received} received</div>
         </div>
