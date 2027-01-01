@@ -73,7 +73,7 @@ export function validateTransfer(f: TransferForm, balance: number): Errors {
   else if (amt <= 0) e.amount = 'Amount must be greater than zero.'
   else if (f.mode === 'instant' && amt > INSTANT_LIMIT) e.amount = `Instant transfers are limited to ${eur(INSTANT_LIMIT)} in this demo.`
   else if (amt > balance) e.amount = `Insufficient balance (available ${eur(balance)}).`
-  if (f.causale.length > 140) e.causale = 'Causale must be 140 characters or fewer.'
+  if (f.causale.length > 140) e.causale = 'Payment reference must be 140 characters or fewer.'
   return e
 }
 
@@ -85,7 +85,7 @@ export function summarizeTransfer(f: TransferForm): [string, string][] {
     ['Beneficiary', f.name.trim()],
     ['IBAN', formatIban(f.iban)],
     ['Amount', eur(parseAmount(f.amount) ?? 0)],
-    ['Causale', f.causale.trim() || '—'],
+    ['Payment reference', f.causale.trim() || '—'],
   ]
 }
 
@@ -93,7 +93,7 @@ export function buildTransfer(f: TransferForm, txs: Tx[]): Built {
   const amount = parseAmount(f.amount) ?? 0
   const reference = nextReference(f.mode === 'instant' ? 'INST' : 'SEPA', txs)
   const tx: Tx = {
-    id: nextId(txs), date: TODAY, description: `${transferLabel(f.mode)} – ${f.causale.trim() || 'no causale'}`,
+    id: nextId(txs), date: TODAY, description: `${transferLabel(f.mode)} – ${f.causale.trim() || 'no payment reference'}`,
     counterparty: f.name.trim(), category: 'Transfers', amount: -amount, status: 'to_reconcile', reference,
   }
   return { tx, receipt: makeReceipt(f.mode === 'instant' ? 'Instant transfer sent' : 'SEPA transfer sent', reference, amount, summarizeTransfer(f)) }

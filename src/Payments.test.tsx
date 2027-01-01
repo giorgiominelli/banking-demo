@@ -19,6 +19,16 @@ describe('Payments view', () => {
   })
 
   describe('SEPA / instant transfer', () => {
+    it('labels the optional reference field "Payment reference" with the 140-character limit', () => {
+      openPayments()
+      expect(screen.getByLabelText('Payment reference')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Causale')).not.toBeInTheDocument()
+      expect(screen.getByText('Optional, up to 140 characters.')).toBeInTheDocument()
+      change('Payment reference', 'x'.repeat(141))
+      click('Review transfer')
+      expect(screen.getByText('Payment reference must be 140 characters or fewer.')).toBeInTheDocument()
+    })
+
     it('shows validation errors for an empty form', () => {
       openPayments()
       click('Review transfer')

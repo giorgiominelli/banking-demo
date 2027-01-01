@@ -49,7 +49,7 @@ export default function TransferFlow({ txs, onPay, onViewTransactions }: FlowPro
       <Field id="tr-amount" label="Amount (EUR)" error={errors.amount}>
         <input {...inputProps('tr-amount', errors.amount)} inputMode="decimal" value={form.amount} onChange={(e) => set('amount', e.target.value)} />
       </Field>
-      <Field id="tr-causale" label="Causale" error={errors.causale} hint="Optional, up to 140 characters.">
+      <Field id="tr-causale" label="Payment reference" error={errors.causale} hint="Optional, up to 140 characters.">
         <input {...inputProps('tr-causale', errors.causale)} value={form.causale} onChange={(e) => set('causale', e.target.value)} />
       </Field>
       <div className="form-actions">
