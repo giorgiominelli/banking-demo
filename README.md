@@ -32,7 +32,7 @@ A business account that only shows a list of transfers leaves all of that work s
 
 ## What the demo shows
 
-Eleven sections, all real views over the same synthetic data. The "today" of the demo is fixed to Monday 4 January 2027, so every date, overdue count and forecast is reproducible.
+Eleven sections, all real views over the same synthetic data. On phones (below 768px) a top bar with the brand and a menu button opens the same sidebar as a slide-in drawer (closes on selection, backdrop, Escape or its close button); the layout is single-column, tables scroll inside their card, F24 rows stack into labelled cards and controls are at least 44px tall. The desktop layout is unchanged. The "today" of the demo is fixed to Monday 4 January 2027, so every date, overdue count and forecast is reproducible.
 
 | Section | What it shows | The idea behind it |
 |---|---|---|
@@ -74,7 +74,7 @@ I directed Claude Code through the product, one section at a time, with a fixed 
 - **One source of truth for data.** `src/data/seed.ts` holds all the synthetic data. The data blocks of `demo.html` are generated from it.
 - **One stylesheet.** `src/styles.css` (design tokens for colour, spacing, radius and type) is embedded verbatim in `demo.html`. A test fails if the two ever drift apart.
 - **Logic mirrored by hand.** Pure modules (`lib`, `invoices`, `payments`, `payables`, `receivables`, `forecast`, `settings`, `cards`…) are small and framework-free, which is what makes the hand-mirrored vanilla JS in `demo.html` tractable.
-- **Verification, honestly.** On every push and pull request to `main`, GitHub Actions installs exactly what the lockfile pins (`npm ci`), runs the type check and the full vitest suite (unit and React component tests), and builds the app; the badge at the top shows the latest result. The single-file `demo.html` is not covered by CI: I checked it in headless Chrome, section by section, with throwaway scripts that are not in the repo yet, and it is kept aligned with the React app by hand. The tests check behaviour against the synthetic data; they say nothing about real tax, banking or compliance correctness (see the notes below).
+- **Verification, honestly.** On every push and pull request to `main`, GitHub Actions installs exactly what the lockfile pins (`npm ci`), runs the type check and the full vitest suite (unit and React component tests), and builds the app; the badge at the top shows the latest result. The mobile layout was checked in an emulated browser viewport at 390x844 and 360x740 (no page-level horizontal scroll, touch targets, every section reachable from the drawer), not on physical devices. The single-file `demo.html` is not covered by CI: I checked it in headless Chrome, section by section, with throwaway scripts that are not in the repo yet, and it is kept aligned with the React app by hand. The tests check behaviour against the synthetic data; they say nothing about real tax, banking or compliance correctness (see the notes below).
 
 What I would do differently: generate `demo.html` from the React build (for example with a single-file Vite build) instead of mirroring the logic by hand. It halves the maintenance and removes the main risk of this setup.
 

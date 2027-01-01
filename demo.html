@@ -58,6 +58,7 @@
   /* Gradients, overlays, shadows */
   --gradient-brand: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-700) 55%, var(--color-brand-deep) 100%);
   --overlay-1: rgba(255, 255, 255, 0.1);
+  --scrim: rgba(27, 16, 48, 0.5);
   --overlay-2: rgba(255, 255, 255, 0.18);
   --overlay-3: rgba(255, 255, 255, 0.28);
   --on-brand-muted: rgba(255, 255, 255, 0.86);
@@ -70,6 +71,9 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --nav-block-gap: var(--space-3);
   --nav-item-height: 36px;
+  --topbar-height: 56px;
+  --drawer-width: 280px;
+  --touch-target: 44px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
 
   /* Radius scale */
@@ -350,17 +354,101 @@ main:focus { outline: none; }
   .exc-item { flex-direction: column; }
   .cat-row { grid-template-columns: 1fr; } .cat-amount { text-align: left; }
 }
+
+/* --- MOBILE (max-width 768px) ----------------------------------------------
+   Everything mobile lives inside this one query, so the desktop layout is untouched.
+   A top bar (brand + menu button) opens the same sidebar as a slide-in drawer; the rest is
+   single-column, tables scroll inside their card, and touch targets are at least 44px. */
+.topbar, .drawer-backdrop, .drawer-close { display: none; }
+@media (max-width: 768px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  main { position: relative; overflow-x: clip; min-width: 0; max-width: none; padding: var(--space-4); padding-bottom: var(--space-6); }
+  h1 { font-size: var(--fs-xl); margin-bottom: var(--space-4); }
+  .card { padding: var(--space-4); }
+  .tiles, .grid2, .home-top, .card-grid, .int-grid, .kv { grid-template-columns: minmax(0, 1fr); }
+  .inv-layout, .inv-layout.with-detail { grid-template-columns: minmax(0, 1fr); }
+
+  /* Top bar and slide-in drawer (the drawer is the desktop sidebar) */
+  .topbar { display: flex; align-items: center; gap: var(--space-2); position: sticky; top: 0; z-index: 20; height: var(--topbar-height); padding: 0 var(--space-2) 0 var(--space-4); background: var(--sidebar-bg); border-bottom: 1px solid var(--sidebar-border); }
+  .topbar .brand { flex: 1; padding: 0; }
+  .menu-toggle, .drawer-close { display: inline-flex; align-items: center; justify-content: center; width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-on-primary); font: inherit; cursor: pointer; }
+  .menu-toggle:hover, .drawer-close:hover { background: var(--sidebar-hover); }
+  .menu-toggle:focus-visible, .drawer-close:focus-visible { outline-color: var(--color-primary-300); }
+  .menu-icon { position: relative; display: block; width: 20px; height: 2px; background: currentColor; border-radius: 1px; }
+  .menu-icon::before, .menu-icon::after { content: ""; position: absolute; left: 0; width: 20px; height: 2px; background: currentColor; border-radius: 1px; }
+  .menu-icon::before { top: -6px; } .menu-icon::after { top: 6px; }
+  .close-icon { position: relative; display: block; width: 20px; height: 20px; }
+  .close-icon::before, .close-icon::after { content: ""; position: absolute; left: 0; top: 9px; width: 20px; height: 2px; background: currentColor; border-radius: 1px; transform: rotate(45deg); }
+  .close-icon::after { transform: rotate(-45deg); }
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; width: min(var(--drawer-width), 85vw); height: 100%; transform: translateX(-100%); visibility: hidden; transition: transform 0.2s ease, visibility 0s linear 0.2s; box-shadow: var(--shadow-md); }
+  .sidebar.open { transform: none; visibility: visible; transition: transform 0.2s ease; }
+  .drawer-close { position: absolute; top: var(--space-2); right: var(--space-2); }
+  .drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 35; border: 0; padding: 0; background: var(--scrim); }
+  .sidebar .nav { min-height: var(--touch-target); }
+  body.drawer-open { overflow: hidden; }
+  .assistant-note { left: var(--space-3); right: var(--space-3); bottom: var(--space-3); max-width: none; }
+
+  /* Home */
+  .account-card { padding: var(--space-5); min-height: 0; }
+  .account-balance { font-size: var(--fs-2xl); }
+  .iban-row { flex-wrap: wrap; }
+  .assistant-panel { padding: var(--space-5); }
+  .assistant-panel .chips { margin-top: 0; }
+
+  /* Tables scroll horizontally inside their card */
+  .tx, .review-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tx th, .tx td { white-space: nowrap; }
+
+  /* Forms: one column, full-width fields, 44px touch targets */
+  .flow-form, .step, .source-panel { max-width: none; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .toolbar label, .toolbar input, .toolbar select, .toolbar input[type=search] { width: 100%; min-width: 0; box-sizing: border-box; }
+  .toolbar input, .toolbar select, .field input, .field select, .f24-table input:not([type=checkbox]), .limit-edit input, .settings select, .assistant-form input { min-height: var(--touch-target); font-size: var(--fs-md); box-sizing: border-box; }
+  .action, .secondary, .tab, .chip-btn { min-height: var(--touch-target); }
+  .icon-btn { width: var(--touch-target); height: var(--touch-target); }
+  .copy-btn { width: var(--touch-target); height: var(--touch-target); }
+  .form-actions > * { flex: 1 1 100%; }
+  .radios { flex-direction: column; gap: 0; }
+  .radios label, .settings label { min-height: var(--touch-target); }
+  .settings input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
+  .tabs { overflow-x: auto; }
+  .tab { flex: 1 0 auto; }
+  .source-picker .secondary { flex: 1 1 auto; }
+  .f24-block { padding: var(--space-3); }
+  .f24-block input[type=date] { max-width: none; }
+  .exc-actions { flex-wrap: wrap; }
+  .summary-list > div, .detail dl > div { flex-wrap: wrap; }
+
+  /* F24 rows: each row becomes a stacked card with a visible label per field */
+  .f24-scroll { overflow-x: visible; }
+  .f24-table, .f24-table tbody, .f24-table tr, .f24-table td { display: block; }
+  .f24-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .f24-table tr { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); margin-bottom: var(--space-3); background: var(--color-surface-sunken); }
+  .f24-table td { padding: var(--space-1) 0; }
+  .f24-table td[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-sm); color: var(--color-muted); margin-bottom: var(--space-1); }
+  .f24-table input:not([type=checkbox]) { min-width: 0; }
+  .f24-table td:last-child { text-align: right; }
+  .f24-table td:last-child .secondary { width: var(--touch-target); padding: 0; }
+  .totals { gap: var(--space-4); }
+  @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar.open { transition: none; } }
+}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#view">Skip to main content</a>
 <div class="layout">
-  <aside class="sidebar">
+  <header class="topbar">
+    <div class="brand">Banking Demo</div>
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="sidebar"><span class="menu-icon" aria-hidden="true"></span></button>
+  </header>
+  <aside class="sidebar" id="sidebar">
+    <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu"><span class="close-icon" aria-hidden="true"></span></button>
     <div class="brand">Banking Demo</div>
     <nav aria-label="Main" id="nav"><ul></ul><ul class="nav-secondary"></ul></nav>
     <p class="concept-note">Concept demo &middot; Synthetic data</p>
   </aside>
   <main id="view" tabindex="-1"></main>
+  <div id="drawer-layer"></div>
 </div>
 
 <script>
@@ -2793,7 +2881,7 @@ main:focus { outline: none; }
                     refresh();
                   });
                 }
-                var td = el('td', {}, [inp]);
+                var td = el('td', { 'data-label': c.label + (c.kind === 'amount' ? ' (\u20AC)' : '') }, [inp]);
                 if (desc) td.appendChild(desc);
                 if (err) td.appendChild(el('div', { 'class': 'error', role: 'alert', text: err }));
                 tr.appendChild(td);
@@ -4397,6 +4485,7 @@ main:focus { outline: none; }
       b.className = on ? 'nav active' : 'nav';
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
+    if (drawerOpen) closeDrawer('main');
     view.replaceChildren(
       name === 'Home' ? homeView()
       : name === 'Transactions' ? transactionsView(query)
@@ -4425,6 +4514,46 @@ main:focus { outline: none; }
     mainList.appendChild(el('li', { 'class': 'nav-group' }, [el('div', { 'class': 'nav-heading', id: id, text: g.heading }), sub]));
   });
   SECONDARY_ITEMS.forEach(function (name) { secondaryList.appendChild(navEntry(name)); });
+
+  // ---- Mobile drawer (mirrors src/components/TopBar.tsx and Sidebar.tsx; shown by CSS at max-width 768px) ----
+  var sidebarEl = document.getElementById('sidebar'), toggleBtn = document.getElementById('menu-toggle'), closeBtn = document.getElementById('drawer-close'), drawerLayer = document.getElementById('drawer-layer');
+  var mobileMq = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null, drawerOpen = false;
+  function onDrawerKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeDrawer('toggle'); return; }
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.filter.call(sidebarEl.querySelectorAll('button'), function (b) { return b.offsetParent !== null || b === document.activeElement; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!sidebarEl.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
+  function openDrawer() {
+    drawerOpen = true;
+    sidebarEl.classList.add('open');
+    sidebarEl.setAttribute('role', 'dialog'); sidebarEl.setAttribute('aria-modal', 'true'); sidebarEl.setAttribute('aria-label', 'Main menu');
+    toggleBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+    var backdrop = el('button', { type: 'button', 'class': 'drawer-backdrop', 'aria-label': 'Close menu', 'aria-hidden': 'true', tabindex: '-1' });
+    backdrop.addEventListener('click', function () { closeDrawer('toggle'); });
+    drawerLayer.replaceChildren(backdrop);
+    document.addEventListener('keydown', onDrawerKey);
+    closeBtn.focus();
+  }
+  function closeDrawer(focusTo) {
+    drawerOpen = false;
+    sidebarEl.classList.remove('open');
+    sidebarEl.removeAttribute('role'); sidebarEl.removeAttribute('aria-modal'); sidebarEl.removeAttribute('aria-label');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+    drawerLayer.replaceChildren();
+    document.removeEventListener('keydown', onDrawerKey);
+    if (focusTo === 'toggle') toggleBtn.focus();
+    else if (focusTo === 'main') { view.focus(); window.scrollTo(0, 0); }
+  }
+  toggleBtn.addEventListener('click', function () { if (drawerOpen) closeDrawer('toggle'); else openDrawer(); });
+  closeBtn.addEventListener('click', function () { closeDrawer('toggle'); });
+  if (mobileMq) mobileMq.addEventListener('change', function () { if (drawerOpen && !mobileMq.matches) closeDrawer('none'); });
   show('Home');
 })();
 </script>

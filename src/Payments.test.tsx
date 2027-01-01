@@ -323,7 +323,7 @@ describe('Payments view', () => {
         expect(screen.getByRole('status')).toHaveTextContent(/scanned QR code \(demo\)/)
         expect(screen.getByLabelText('Amount (EUR)')).toHaveValue('186.00')
         expect(stop).toHaveBeenCalled() // the camera is released once the code is accepted
-      })
+      }, 15000) // two polling waits of up to 3 s each: the default 5 s test timeout is too tight on a loaded machine
 
       it('rejects a file that is not a PDF and keeps the form empty', () => {
         openPayments(); openTab('PagoPA')

@@ -44,7 +44,7 @@ function SectionBlock(props: {
                     const err = errors[`${def.id}.${i}.${c.key}`]
                     const label = `${c.label}, ${def.short} row ${i + 1}`
                     return (
-                      <td key={c.key}>
+                      <td key={c.key} data-label={c.label + (c.kind === 'amount' ? ' (€)' : '')}>
                         {c.kind === 'check' ? (
                           <input type="checkbox" aria-label={label} checked={r[c.key] === 'true'} onChange={(e) => props.onCell(i, c.key, e.target.checked ? 'true' : '')} />
                         ) : (

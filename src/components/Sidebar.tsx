@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 
 export type NavItem =
   | 'Home' | 'Transactions' | 'Payments' | 'Cards' | 'Virtual IBANs'
@@ -16,7 +16,39 @@ export const NAV_GROUPS: NavGroup[] = [
 export const SECONDARY_ITEMS: NavItem[] = ['Settings']
 export const NAV_ITEMS: NavItem[] = [...NAV_GROUPS.flatMap((g) => g.items), ...SECONDARY_ITEMS]
 
-export default function Sidebar({ active, onSelect }: { active: NavItem; onSelect: (i: NavItem) => void }) {
+type SidebarProps = {
+  active: NavItem
+  onSelect: (i: NavItem) => void
+  // Mobile drawer (below 768px): the same sidebar slides in from the left. Desktop passes none of these.
+  mobile?: boolean
+  open?: boolean
+  onClose?: () => void
+}
+
+export default function Sidebar({ active, onSelect, mobile = false, open = false, onClose = () => {} }: SidebarProps) {
+  const ref = useRef<HTMLElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const drawer = mobile && open
+
+  // Focus management while the drawer is open: focus moves in, Tab stays inside, Escape closes.
+  useEffect(() => {
+    if (!drawer) return
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); onClose(); return }
+      if (e.key !== 'Tab' || !ref.current) return
+      const f = Array.from(ref.current.querySelectorAll<HTMLButtonElement>('button'))
+      if (f.length === 0) return
+      const first = f[0], last = f[f.length - 1]
+      const inside = ref.current.contains(document.activeElement)
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      else if (!inside) { e.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [drawer, onClose])
+
   const entry = (item: NavItem) => (
     <li key={item}>
       <button
@@ -29,7 +61,19 @@ export default function Sidebar({ active, onSelect }: { active: NavItem; onSelec
     </li>
   )
   return (
-    <aside className="sidebar">
+    <aside
+      ref={ref}
+      id="sidebar"
+      className={drawer ? 'sidebar open' : 'sidebar'}
+      role={drawer ? 'dialog' : undefined}
+      aria-modal={drawer ? true : undefined}
+      aria-label={drawer ? 'Main menu' : undefined}
+    >
+      {mobile && (
+        <button ref={closeRef} type="button" className="drawer-close" aria-label="Close menu" onClick={onClose}>
+          <span className="close-icon" aria-hidden="true" />
+        </button>
+      )}
       <div className="brand">Banking Demo</div>
       <nav aria-label="Main">
         <ul>
