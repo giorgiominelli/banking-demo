@@ -32,11 +32,10 @@ describe('primary-account switch preview (mock AIS, scan, checklist)', () => {
     start()
     expect(screen.getByRole('heading', { name: 'Connect your old account' })).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').map((li) => li.textContent).filter((t) => /^\d /.test(t ?? ''))).toEqual(['1 Connect', '2 Scan', '3 Checklist'])
-    expect(screen.getByText('1 Connect')).toHaveAttribute('aria-current', 'step')
+    expect(document.querySelector('.pa-steps [aria-current=step]')).toHaveTextContent('1 Connect')
     expect(screen.queryByRole('heading', { name: 'Switching checklist' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Message to the assistant')).not.toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Balance' })).toBeInTheDocument()
-    expect(screen.getByText(/AIS gives read-only access to balances and movements/)).toBeInTheDocument()
     expect(screen.getByText('Banca Fittizia S.p.A. — business account')).toBeInTheDocument()
     expect(screen.getByText(/IT00 Y000 \*{4}/)).toBeInTheDocument()
     expect(screen.queryByLabelText(/password|credential|pin/i)).not.toBeInTheDocument()
@@ -54,23 +53,21 @@ describe('primary-account switch preview (mock AIS, scan, checklist)', () => {
   it('connecting runs the scan step, then the checklist with 37 dependencies at 46%', () => {
     start(); connect()
     expect(screen.getByRole('heading', { name: 'Scanning the old account' })).toBeInTheDocument()
-    expect(screen.getByText('2 Scan')).toHaveAttribute('aria-current', 'step')
+    expect(document.querySelector('.pa-steps [aria-current=step]')).toHaveTextContent('2 Scan')
     expect(screen.getByText('Reading 12 months of movements')).toBeInTheDocument()
     expect(screen.getByText('Detecting recurring customers, POS settlements and direct debits')).toBeInTheDocument()
     expect(screen.getByText('Checking SDI invoices, future F24 and accountant dependencies')).toBeInTheDocument()
     act(() => { vi.advanceTimersByTime(PA_SCAN_MS + 100) })
     expect(screen.getByRole('heading', { name: 'Switching checklist' })).toBeInTheDocument()
-    expect(screen.getByText('3 Checklist')).toHaveAttribute('aria-current', 'step')
+    expect(document.querySelector('.pa-steps [aria-current=step]')).toHaveTextContent('3 Checklist')
     expect(screen.getByText('37 dependencies found')).toBeInTheDocument()
     expect(screen.getByTestId('pa-score')).toHaveTextContent('46%')
   })
 
-  it('the upload alternative leads to the same scan step without consent', () => {
+  it('has no upload alternative and no long AIS explainer', () => {
     start()
-    fireEvent.click(screen.getByRole('button', { name: 'Upload statement or CBI file instead (mock)' }))
-    expect(screen.getByRole('heading', { name: 'Scanning the old account' })).toBeInTheDocument()
-    act(() => { vi.advanceTimersByTime(PA_SCAN_MS + 100) })
-    expect(screen.getByText('37 dependencies found')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Upload statement/ })).toBeNull()
+    expect(screen.queryByText(/In the real product, AIS/)).toBeNull()
   })
 
   it('leaving during the scan cancels the timer', () => {

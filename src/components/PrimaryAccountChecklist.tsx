@@ -80,13 +80,12 @@ export default function PrimaryAccountChecklist({ onBack }: { onBack: () => void
 
       <ol className="pa-steps" aria-label="Account switch steps">
         {PA_STEPS.map((s, i) => (
-          <li key={s} aria-current={i === step ? 'step' : undefined} className={i === step ? 'current' : undefined}>{i + 1} {s}</li>
+          <li key={s} aria-current={i === step ? 'step' : undefined} className={i === step ? 'current' : i < step ? 'done' : undefined}><span className="pa-dot" aria-hidden="true">{i + 1}</span>{' '}{s}</li>
         ))}
       </ol>
 
       {phase === 'connect' ? (
         <div className="pa-connect">
-          <p className="muted">In the real product, AIS gives read-only access to balances and movements after the owner consents at their bank. In this demo the connection is simulated and no credentials are requested.</p>
           <div className="pa-bank" role="group" aria-label="Bank">
             <strong>{PA_BANK.name}</strong>
             <span className="muted">{PA_BANK.iban}</span>
@@ -97,7 +96,6 @@ export default function PrimaryAccountChecklist({ onBack }: { onBack: () => void
           </label>
           <div className="form-actions">
             <button type="button" className="action" disabled={!consent} onClick={() => setPhase('scan')}>Connect with AIS (mock)</button>
-            <button type="button" className="secondary" onClick={() => setPhase('scan')}>Upload statement or CBI file instead (mock)</button>
           </div>
         </div>
       ) : phase === 'scan' ? (

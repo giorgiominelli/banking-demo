@@ -282,7 +282,7 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .bank-card .form-actions { margin-top: var(--space-1); }
 
 /* --- HOME TOP: ACCOUNT CARD + ASSISTANT ----------------------------------- */
-.home-top { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); align-items: stretch; }
+.home-top { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); align-items: start; }
 .account-card { position: relative; overflow: hidden; color: var(--color-on-primary); border-radius: var(--radius-lg); padding: var(--space-6); background: var(--gradient-brand); box-shadow: var(--shadow-brand); display: flex; flex-direction: column; gap: 6px; min-height: 260px; }
 .shape { position: absolute; border-radius: 50%; pointer-events: none; }
 .shape-1 { width: 220px; height: 220px; right: -70px; top: -80px; background: var(--overlay-1); }
@@ -324,14 +324,19 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 
 /* Primary-account preview inside the assistant panel (mock; mirrors src/components/PrimaryAccountChecklist.tsx). */
 .pa-promo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-sunken); font-size: var(--fs-sm); }
-.pa-promo-text { display: flex; flex-direction: column; gap: 1px; flex: 1 1 240px; min-width: 0; }
+.pa-promo-text { display: flex; flex-direction: column; gap: 1px; flex: 1 1 200px; min-width: 0; }
 .pa-promo .secondary { flex: none; }
 .pa-title { font-size: var(--fs-base); }
 .pa-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .pa-head h2:focus { outline: none; }
-.pa-steps { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); color: var(--color-muted); }
-.pa-steps li + li::before { content: "\00b7"; margin-right: var(--space-1); }
-.pa-steps .current { color: var(--color-primary-800); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; }
+/* Minimal stepper: numbered dots joined by thin lines; the current step is filled, finished steps are tinted. */
+.pa-steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); color: var(--color-muted); }
+.pa-steps li { display: flex; align-items: center; gap: var(--space-2); }
+.pa-steps li + li::before { content: ""; width: 20px; height: 1px; background: var(--color-border); margin-right: var(--space-1); }
+.pa-dot { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 1px solid var(--color-border); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.pa-steps .done .pa-dot { background: var(--color-primary-100); border-color: var(--color-primary-200); color: var(--color-primary-800); }
+.pa-steps .current { color: var(--color-primary-800); font-weight: var(--fw-semibold); }
+.pa-steps .current .pa-dot { background: var(--color-primary-600); border-color: var(--color-primary-600); color: var(--color-on-primary); }
 .pa-connect { display: flex; flex-direction: column; gap: var(--space-3); }
 .pa-connect p { margin: 0; }
 .pa-bank { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-primary-600); border-radius: var(--radius-md); background: var(--color-primary-50); font-size: var(--fs-base); }
@@ -352,8 +357,6 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .pa-item input[type=checkbox] { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--color-primary-600); }
 .pa-item .badge { flex: none; }
 .pa-reason { display: block; font-size: var(--fs-sm); }
-/* While the preview is open the account card keeps its normal height instead of stretching to the longer panel. */
-.home-top:has(.pa-panel) { align-items: start; }
 
 /* --- KEYBOARD FOCUS ----------------------------------------------------------
    One visible ring for everything focusable; light ring on dark surfaces. */
