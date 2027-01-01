@@ -15,7 +15,7 @@ describe('Payments view', () => {
     openPayments()
     expect(screen.getByRole('heading', { name: 'Payments' })).toBeInTheDocument()
     expect(screen.getByTestId('available-balance')).toHaveTextContent('€ 43.437,95')
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['SEPA / Instant transfer', 'F24', 'PagoPA notice'])
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Bank transfer', 'F24', 'PagoPA'])
   })
 
   describe('SEPA / instant transfer', () => {
@@ -41,7 +41,7 @@ describe('Payments view', () => {
       change('Amount (EUR)', '99999')
       click('Review transfer')
       expect(screen.getByText('Insufficient balance (available € 43.437,95).')).toBeInTheDocument()
-      fireEvent.click(screen.getByLabelText('Instant transfer'))
+      fireEvent.click(screen.getByLabelText('Instant (SEPA)'))
       change('Amount (EUR)', '100000.50')
       click('Review transfer')
       expect(screen.getByText(/Instant transfers are limited to/)).toBeInTheDocument()
@@ -232,9 +232,9 @@ describe('Payments view', () => {
     })
   })
 
-  describe('PagoPA notice', () => {
+  describe('PagoPA', () => {
     it('recognises a known notice and validates its fields', () => {
-      openPayments(); openTab('PagoPA notice')
+      openPayments(); openTab('PagoPA')
       click('Review payment')
       expect(screen.getByText('Notice code must be 18 digits.')).toBeInTheDocument()
       expect(screen.getByText('Creditor tax code must be 11 digits.')).toBeInTheDocument()
@@ -263,7 +263,7 @@ describe('Payments view', () => {
       })
 
       it('offers manual entry, QR scan and PDF upload, with manual entry as the default', () => {
-        openPayments(); openTab('PagoPA notice')
+        openPayments(); openTab('PagoPA')
         const group = screen.getByRole('group', { name: 'How to fill in the notice' })
         expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['Enter manually', 'Scan QR code', 'Upload PDF notice'])
         expect(within(group).getByRole('button', { name: 'Enter manually' })).toHaveAttribute('aria-pressed', 'true')
@@ -271,7 +271,7 @@ describe('Payments view', () => {
       })
 
       it('explains that scanning is unavailable and falls back to sample QR data that is reviewed before payment', () => {
-        openPayments(); openTab('PagoPA notice')
+        openPayments(); openTab('PagoPA')
         click('Scan QR code')
         expect(screen.getByRole('alert')).toHaveTextContent(/cannot open the camera/)
         click('Use sample QR data')
@@ -286,7 +286,7 @@ describe('Payments view', () => {
 
       it('says so when the browser cannot read QR codes', () => {
         stubCamera(() => Promise.resolve({}))
-        openPayments(); openTab('PagoPA notice')
+        openPayments(); openTab('PagoPA')
         click('Scan QR code')
         expect(screen.getByRole('alert')).toHaveTextContent(/BarcodeDetector is not available/)
         expect(screen.getByRole('button', { name: 'Use sample QR data' })).toBeInTheDocument()
@@ -294,7 +294,7 @@ describe('Payments view', () => {
 
       it('shows a clear message when camera permission is denied', async () => {
         stubCamera(() => Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' })), class { detect() { return Promise.resolve([]) } })
-        openPayments(); openTab('PagoPA notice')
+        openPayments(); openTab('PagoPA')
         click('Scan QR code')
         expect(await screen.findByText(/Camera access was denied/)).toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'Use sample QR data' })).toBeInTheDocument()
@@ -306,7 +306,7 @@ describe('Payments view', () => {
         const codes = ['https://example.org', 'PAGOPA|002|301000000000000002|99999999901|18600']
         const detect = vi.fn(() => Promise.resolve(codes.length > 0 ? [{ rawValue: codes.shift() as string }] : []))
         stubCamera(() => Promise.resolve(stream), class { detect = detect })
-        openPayments(); openTab('PagoPA notice')
+        openPayments(); openTab('PagoPA')
         click('Scan QR code')
         expect(await screen.findByText('This QR code is not a PagoPA notice.', undefined, { timeout: 3000 })).toBeInTheDocument()
         await waitFor(() => expect(screen.getByLabelText('Notice code')).toHaveValue('3010 0000 0000 0000 02'), { timeout: 3000 })
@@ -316,7 +316,7 @@ describe('Payments view', () => {
       })
 
       it('rejects a file that is not a PDF and keeps the form empty', () => {
-        openPayments(); openTab('PagoPA notice')
+        openPayments(); openTab('PagoPA')
         click('Upload PDF notice')
         expect(screen.getByText(/never uploaded anywhere/)).toBeInTheDocument()
         fireEvent.change(screen.getByLabelText('PDF notice file'), { target: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] } })
@@ -326,7 +326,7 @@ describe('Payments view', () => {
       })
 
       it('simulates reading a PDF notice, labels it as a demo extraction and lets the user edit before paying', () => {
-        openPayments(); openTab('PagoPA notice')
+        openPayments(); openTab('PagoPA')
         click('Upload PDF notice')
         fireEvent.change(screen.getByLabelText('PDF notice file'), { target: { files: [new File(['%PDF-1.4'], 'avviso.pdf', { type: 'application/pdf' })] } })
         expect(screen.getByRole('status')).toHaveTextContent(/Demo extraction: nothing was actually read from your file/)
@@ -341,7 +341,7 @@ describe('Payments view', () => {
     })
 
     it('goes form → confirmation → receipt and appears in Transactions', () => {
-      openPayments(); openTab('PagoPA notice')
+      openPayments(); openTab('PagoPA')
       click('Fill sample data')
       click('Review payment')
       expect(screen.getByRole('heading', { name: 'Confirm PagoPA payment' })).toBeInTheDocument()

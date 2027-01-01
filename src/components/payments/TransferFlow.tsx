@@ -37,8 +37,8 @@ export default function TransferFlow({ txs, onPay, onViewTransactions }: FlowPro
     <form noValidate onSubmit={submit} className="flow-form">
       <fieldset className="radios">
         <legend>Transfer type</legend>
-        <label><input type="radio" name="mode" checked={form.mode === 'sepa'} onChange={() => set('mode', 'sepa')} /> SEPA transfer</label>
-        <label><input type="radio" name="mode" checked={form.mode === 'instant'} onChange={() => set('mode', 'instant')} /> Instant transfer</label>
+        <label><input type="radio" name="mode" checked={form.mode === 'sepa'} onChange={() => set('mode', 'sepa')} /> Standard (SEPA)</label>
+        <label><input type="radio" name="mode" checked={form.mode === 'instant'} onChange={() => set('mode', 'instant')} /> Instant (SEPA)</label>
       </fieldset>
       <Field id="tr-name" label="Beneficiary name" error={errors.name}>
         <input {...inputProps('tr-name', errors.name)} value={form.name} onChange={(e) => set('name', e.target.value)} />

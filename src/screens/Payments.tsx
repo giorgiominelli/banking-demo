@@ -7,7 +7,7 @@ import F24Flow from '../components/payments/F24Flow'
 import PagoPAFlow from '../components/payments/PagoPAFlow'
 
 type Props = { initialTab?: FlowId; txs: Tx[]; onPay: (tx: Tx) => void; onViewTransactions: (reference: string) => void }
-const TABS: [FlowId, string][] = [['transfer', 'SEPA / Instant transfer'], ['f24', 'F24'], ['pagopa', 'PagoPA notice']]
+const TABS: [FlowId, string][] = [['transfer', 'Bank transfer'], ['f24', 'F24'], ['pagopa', 'PagoPA']]
 
 export default function Payments(props: Props) {
   const [tab, setTab] = useState<FlowId>(props.initialTab ?? 'transfer')

@@ -94,11 +94,11 @@ describe('Home top area', () => {
   it('opens the right tab for transfer and PagoPA; a typed request for a new card opens Cards', () => {
     const { unmount } = render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Pay a PagoPA notice' }))
-    expect(screen.getByRole('tab', { name: 'PagoPA notice' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'PagoPA' })).toHaveAttribute('aria-selected', 'true')
     unmount()
     const second = render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Make a transfer' }))
-    expect(screen.getByRole('tab', { name: 'SEPA / Instant transfer' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Bank transfer' })).toHaveAttribute('aria-selected', 'true')
     second.unmount()
     render(<App />)
     expect(screen.queryByRole('button', { name: 'Request a new card' })).not.toBeInTheDocument()

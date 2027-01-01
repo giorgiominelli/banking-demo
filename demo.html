@@ -2663,7 +2663,7 @@ main:focus { outline: none; }
         var f = state.form, er = state.errors;
         var form = flowForm(ctx);
         var radios = el('fieldset', { 'class': 'radios' }, [el('legend', { text: 'Transfer type' })]);
-        [['sepa', 'SEPA transfer'], ['instant', 'Instant transfer']].forEach(function (m) {
+        [['sepa', 'Standard (SEPA)'], ['instant', 'Instant (SEPA)']].forEach(function (m) {
           var r = el('input', { type: 'radio', name: 'mode' });
           r.checked = f.mode === m[0];
           r.addEventListener('change', function () { f.mode = m[0]; });
@@ -2910,7 +2910,7 @@ main:focus { outline: none; }
 
   function paymentsView(initialTab) {
     var tab = initialTab || 'transfer';
-    var TABS = [['transfer', 'SEPA / Instant transfer', transferFlow], ['f24', 'F24', f24Flow], ['pagopa', 'PagoPA notice', pagoPAFlow]];
+    var TABS = [['transfer', 'Bank transfer', transferFlow], ['f24', 'F24', f24Flow], ['pagopa', 'PagoPA', pagoPAFlow]];
     var root = el('div', { 'class': 'payments' });
     root.appendChild(el('h1', { text: 'Payments' }));
     var bal = el('strong', { 'data-testid': 'available-balance', text: eur(balanceOf(transactions)) });
