@@ -293,10 +293,8 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .shape-2 { width: 140px; height: 140px; right: 60px; bottom: -70px; border: 18px solid var(--overlay-1); }
 .shape-3 { width: 90px; height: 90px; left: -30px; bottom: 40px; background: var(--overlay-1); }
 .account-card > *:not(.shape) { position: relative; }
-.account-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
-.account-brand { font-weight: var(--fw-bold); font-size: var(--fs-lg); letter-spacing: 0.01em; }
-.account-sub { font-size: var(--fs-sm); color: var(--on-brand-muted); }
-.account-label { font-size: var(--fs-sm); color: var(--on-brand-muted); margin-top: 10px; }
+.account-company { font-size: var(--fs-md); font-weight: var(--fw-semibold); letter-spacing: 0.01em; }
+.account-label { font-size: var(--fs-sm); color: var(--on-brand-muted); margin-top: var(--space-3); }
 .account-balance-row { display: flex; align-items: center; gap: 10px; }
 .account-balance { font-size: var(--fs-display); font-weight: var(--fw-bold); line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--overlay-2); color: var(--color-on-primary); cursor: pointer; }
@@ -372,7 +370,6 @@ main:focus { outline: none; }
   // ---- Fully synthetic seed data: fictional company, people and IBANs. No real data. ----
   var company = {
     name: 'Officina Verde S.r.l.',
-    accountLabel: 'Main account',
     iban: 'IT00 X000 0000 0000 0000 0000 000' // fictional, invalid checksum on purpose
   };
   var openingBalance = 31250;
@@ -4365,7 +4362,7 @@ main:focus { outline: none; }
     render();
     return el('section', { 'class': 'account-card', 'aria-label': 'Balance' }, [
       el('span', { 'class': 'shape shape-1', 'aria-hidden': 'true' }), el('span', { 'class': 'shape shape-2', 'aria-hidden': 'true' }), el('span', { 'class': 'shape shape-3', 'aria-hidden': 'true' }),
-      el('div', { 'class': 'account-top' }, [el('span', { 'class': 'account-brand', text: 'Banking Demo' }), el('span', { 'class': 'account-sub', text: company.accountLabel + ' \u00B7 ' + company.name })]),
+      el('div', { 'class': 'account-company', text: company.name }),
       el('div', { 'class': 'account-label', text: 'Available balance' }),
       el('div', { 'class': 'account-balance-row' }, [amount, toggle]),
       chip,

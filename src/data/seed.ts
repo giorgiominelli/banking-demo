@@ -1,7 +1,6 @@
 // Fully synthetic seed data: fictional company, people and IBANs. No real data.
 export const company = {
   name: 'Officina Verde S.r.l.',
-  accountLabel: 'Main account',
   iban: 'IT00 X000 0000 0000 0000 0000 000', // fictional, invalid checksum on purpose
 }
 

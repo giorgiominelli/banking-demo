@@ -36,10 +36,7 @@ export default function AccountCard({ balance, change, pct }: Props) {
       <span className="shape shape-1" aria-hidden="true" />
       <span className="shape shape-2" aria-hidden="true" />
       <span className="shape shape-3" aria-hidden="true" />
-      <div className="account-top">
-        <span className="account-brand">Banking Demo</span>
-        <span className="account-sub">{company.accountLabel} · {company.name}</span>
-      </div>
+      <div className="account-company">{company.name}</div>
       <div className="account-label">Available balance</div>
       <div className="account-balance-row">
         <div className="account-balance" data-testid="balance">{hidden ? '€ ••••••' : eur(balance)}</div>

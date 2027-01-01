@@ -9,7 +9,9 @@ describe('Home top area', () => {
   it('shows the account card with balance, change and IBAN', () => {
     render(<App />)
     const card = screen.getByRole('region', { name: 'Balance' })
-    expect(card).toHaveTextContent('Banking Demo')
+    expect(card).toHaveTextContent('Officina Verde S.r.l.')
+    expect(card).not.toHaveTextContent('Banking Demo')
+    expect(card).not.toHaveTextContent('Main account')
     expect(card).toHaveTextContent('Available balance')
     expect(screen.getByTestId('balance')).toHaveTextContent('€ 43.437,95')
     expect(screen.getByTestId('balance-change')).toHaveTextContent('▲ € 12.187,95 (39,0%) in December')
