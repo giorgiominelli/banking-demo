@@ -338,6 +338,16 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .pa-title { font-size: var(--fs-base); }
 .pa-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .pa-head h2:focus { outline: none; }
+.pa-steps { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); color: var(--color-muted); }
+.pa-steps li + li::before { content: "\00b7"; margin-right: var(--space-1); }
+.pa-steps .current { color: var(--color-primary-800); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; }
+.pa-connect { display: flex; flex-direction: column; gap: var(--space-3); }
+.pa-connect p { margin: 0; }
+.pa-bank { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-primary-600); border-radius: var(--radius-md); background: var(--color-primary-50); font-size: var(--fs-base); }
+.pa-connect .action:disabled { opacity: 0.55; cursor: not-allowed; background: var(--color-primary-600); }
+.pa-consent { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--fs-base); cursor: pointer; }
+.pa-consent input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--color-primary-600); }
+.pa-scan-lines { margin: 0; padding-left: var(--space-5); font-size: var(--fs-base); display: flex; flex-direction: column; gap: var(--space-1); }
 .pa-scan, .pa-result { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .pa-scan p, .pa-result p { margin: 0; }
 .pa-found { font-size: var(--fs-lg); }
@@ -458,6 +468,8 @@ main:focus { outline: none; }
   .pa-item label { min-height: var(--touch-target); align-items: center; }
   .pa-item input[type=checkbox] { width: 22px; height: 22px; margin: 0; }
   .pa-head .secondary { flex: none; }
+  .pa-consent { min-height: var(--touch-target); align-items: center; }
+  .pa-consent input { width: 22px; height: 22px; margin: 0; }
   @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar.open { transition: none; } }
 }
 </style>
@@ -4505,7 +4517,10 @@ main:focus { outline: none; }
       { id: 'b1', text: 'SDD B2B mandate cannot be received yet', reason: 'Not supported in this demo yet.' },
       { id: 'b2', text: 'RiBa collections are not supported yet', reason: 'Not supported in this demo yet.' } ] }
   ];
-  var PA_ACTIONABLE = 7, PA_START = 46, PA_CAP = 82, PA_FOUND = 37;
+  var PA_ACTIONABLE = 7, PA_START = 46, PA_CAP = 82, PA_FOUND = 37, PA_SCAN_MS = 1400;
+  var PA_BANK = { name: 'Banca Fittizia S.p.A. \u2014 business account', iban: 'IT00 Y000 **** **** **** 123' };
+  var PA_STEPS = ['Connect', 'Scan', 'Checklist'];
+  var PA_SCAN_LINES = ['Reading 12 months of movements', 'Detecting recurring customers, POS settlements and direct debits', 'Checking SDI invoices, future F24 and accountant dependencies'];
   var PA_DONE_MESSAGE = 'Almost ready: keep the old account open for the blocked dependencies.';
   function paScore(done) {
     var d = Math.min(Math.max(done, 0), PA_ACTIONABLE);
@@ -4528,13 +4543,13 @@ main:focus { outline: none; }
         b.addEventListener('click', function () { ask(s); });
         return b;
       }));
-      openBtn = el('button', { type: 'button', 'class': 'secondary', text: 'View switching checklist' });
+      openBtn = el('button', { type: 'button', 'class': 'secondary', text: 'Start account switch' });
       openBtn.addEventListener('click', showChecklist);
       var promo = el('div', { 'class': 'pa-promo' }, [
         el('div', { 'class': 'pa-promo-text' }, [
           el('span', { 'class': 'pa-eyebrow', text: 'Primary account' }),
           el('strong', { 'class': 'pa-title', text: 'Make this your primary account' }),
-          el('span', { 'class': 'muted', text: 'See what still ties payroll, taxes, collections and direct debits to the old bank.' })
+          el('span', { 'class': 'muted', text: 'Connect your old account and see what still ties payroll, taxes, collections and direct debits to the old bank.' })
         ]),
         openBtn
       ]);
@@ -4548,94 +4563,120 @@ main:focus { outline: none; }
       if (refocus) openBtn.focus();
     }
 
-    function showChecklist() {
-      var checked = {}, count = 0;
-      var heading = el('h2', { id: 'pa-title', tabindex: '-1', text: 'Switching checklist' });
+    function stepsEl(step) {
+      return el('ol', { 'class': 'pa-steps', 'aria-label': 'Account switch steps' }, PA_STEPS.map(function (s, i) {
+        var li = el('li', { text: (i + 1) + ' ' + s });
+        if (i === step) { li.className = 'current'; li.setAttribute('aria-current', 'step'); }
+        return li;
+      }));
+    }
+    function panelHead(title, step) {
+      var heading = el('h2', { id: 'pa-title', tabindex: '-1', text: title });
       var back = el('button', { type: 'button', 'class': 'secondary', text: 'Back' });
       back.addEventListener('click', function () { showAssistant(true); });
-      var head = el('div', { 'class': 'pa-head' }, [heading, back]);
-      var scanStatus = el('p', { role: 'status', 'class': 'muted' });
-      var scanBtn = el('button', { type: 'button', 'class': 'action', text: 'Run mock scan' });
-      var scan = el('div', { 'class': 'pa-scan' }, [
-        el('p', { 'class': 'muted', text: 'Mock scan of the old account. No bank is contacted and no real data is read.' }),
-        scanBtn, scanStatus
-      ]);
-      scanBtn.addEventListener('click', function () {
-        scanBtn.disabled = true; scanBtn.textContent = 'Scanning\u2026';
-        scanStatus.textContent = 'Scanning the old account (mock)\u2026';
-        scanTimer = setTimeout(function () { scanTimer = null; showResults(); }, 900);
-      });
+      return { heading: heading, nodes: [el('div', { 'class': 'pa-head' }, [heading, back]), stepsEl(step)] };
+    }
+
+    // Step 1: connect (mock AIS, no credentials requested)
+    function showChecklist() {
+      if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+      var hd = panelHead('Connect your old account', 0);
+      var cb = el('input', { type: 'checkbox' });
+      var connect = el('button', { type: 'button', 'class': 'action', text: 'Connect with AIS (mock)' });
+      connect.disabled = true;
+      cb.addEventListener('change', function () { connect.disabled = !cb.checked; });
+      connect.addEventListener('click', function () { if (cb.checked) showScan(); });
+      var upload = el('button', { type: 'button', 'class': 'secondary', text: 'Upload statement or CBI file instead (mock)' });
+      upload.addEventListener('click', showScan);
       panel.className = 'assistant-panel pa-panel';
       panel.setAttribute('aria-labelledby', 'pa-title');
-      fill([head, scan]);
-      heading.focus();
+      fill(hd.nodes.concat([el('div', { 'class': 'pa-connect' }, [
+        el('p', { 'class': 'muted', text: 'In the real product, AIS gives read-only access to balances and movements after the owner consents at their bank. In this demo the connection is simulated and no credentials are requested.' }),
+        el('div', { 'class': 'pa-bank', role: 'group', 'aria-label': 'Bank' }, [el('strong', { text: PA_BANK.name }), el('span', { 'class': 'muted', text: PA_BANK.iban })]),
+        el('label', { 'class': 'pa-consent' }, [cb, el('span', { text: 'I consent to a read-only mock AIS connection for this demo.' })]),
+        el('div', { 'class': 'form-actions' }, [connect, upload])
+      ])]));
+      hd.heading.focus();
+    }
 
-      function showResults() {
-        var total = 0;
-        PA_GROUPS.forEach(function (g) { total += g.items.length; });
-        var scoreVal = el('strong', { text: PA_START + '%' });
-        var scoreLabel = el('span', { id: 'pa-score-label' }, [document.createTextNode('Safe-to-close score: '), scoreVal]);
-        var fillBar = el('div', { 'class': 'progress-fill' });
-        fillBar.style.width = PA_START + '%';
-        var bar = el('div', { 'class': 'progress', role: 'progressbar', 'aria-labelledby': 'pa-score-label', 'aria-valuemin': '0', 'aria-valuemax': '100' }, [fillBar]);
-        var message = el('p', { role: 'status', 'class': 'pa-message' });
-        var badges = {};
-        function refresh() {
-          var s = paScore(count);
-          scoreVal.textContent = s + '%';
-          fillBar.style.width = s + '%';
-          bar.setAttribute('aria-valuenow', String(s));
-          bar.setAttribute('aria-valuetext', s + '% safe to close');
-          message.textContent = count === PA_ACTIONABLE ? PA_DONE_MESSAGE
-            : count + ' of ' + PA_ACTIONABLE + ' actions done (simulated). The score stays capped at ' + PA_CAP + '% while blockers remain.';
-          Object.keys(badges).forEach(function (id) {
-            var slot = badges[id], has = slot.firstChild !== null;
-            if (checked[id] && !has) slot.appendChild(el('span', { 'class': 'badge badge-reconciled', text: '\u2713 Done (mock)' }));
-            if (!checked[id] && has) slot.replaceChildren();
-          });
-        }
-        var result = el('div', { 'class': 'pa-result' }, [
-          el('p', { 'class': 'pa-found' }, [el('strong', { text: PA_FOUND + ' dependencies found' })]),
-          el('p', { 'class': 'muted', text: 'Grouped below into ' + total + ' actions. Ticking an item only simulates it: nothing is sent to any bank, customer or creditor (mock).' }),
-          el('div', { 'class': 'pa-score' }, [scoreLabel, bar]),
-          message
-        ]);
-        var kids = [head, result];
-        PA_GROUPS.forEach(function (g) {
-          var list = el('ul');
-          g.items.forEach(function (it) {
-            var li = el('li', { 'class': 'pa-item' });
-            if (g.id === 'ready' || g.id === 'confirm') {
-              var cb = el('input', { type: 'checkbox' });
-              cb.addEventListener('change', function () {
-                if (cb.checked) { checked[it.id] = true; count++; } else { delete checked[it.id]; count--; }
-                refresh();
-              });
-              var slot = el('span');
-              badges[it.id] = slot;
-              li.appendChild(el('label', {}, [cb, el('span', { text: it.text })]));
-              li.appendChild(slot);
-            } else {
-              li.appendChild(el('span', { 'class': 'pa-text' }, [document.createTextNode(it.text), el('span', { 'class': 'muted pa-reason', text: ' ' + it.reason })]));
-              li.appendChild(g.id === 'keep'
-                ? el('span', { 'class': 'badge badge-to_reconcile', text: '\u25CF Keep old account' })
-                : el('span', { 'class': 'badge badge-overdue', text: '\u2715 Blocked' }));
-            }
-            list.appendChild(li);
-          });
-          var gid = 'pa-g-' + g.id;
-          kids.push(el('section', { 'class': 'pa-group', 'aria-labelledby': gid }, [el('h3', { id: gid, text: g.title }), list]));
+    // Step 2: scan (brief local timeout, cleared on Back or Reset)
+    function showScan() {
+      if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+      var hd = panelHead('Scanning the old account', 1);
+      fill(hd.nodes.concat([el('div', { 'class': 'pa-scan' }, [
+        el('ul', { 'class': 'pa-scan-lines' }, PA_SCAN_LINES.map(function (l) { return el('li', { text: l }); })),
+        el('p', { role: 'status', 'class': 'muted', text: 'Scanning the old account (mock). No bank is contacted and no real data is read.' })
+      ])]));
+      hd.heading.focus();
+      scanTimer = setTimeout(function () { scanTimer = null; showResults(); }, PA_SCAN_MS);
+    }
+
+    // Step 3: checklist
+    function showResults() {
+      var checked = {}, count = 0;
+      var hd = panelHead('Switching checklist', 2);
+      var total = 0;
+      PA_GROUPS.forEach(function (g) { total += g.items.length; });
+      var scoreVal = el('strong', { text: PA_START + '%' });
+      var scoreLabel = el('span', { id: 'pa-score-label' }, [document.createTextNode('Safe-to-close score: '), scoreVal]);
+      var fillBar = el('div', { 'class': 'progress-fill' });
+      fillBar.style.width = PA_START + '%';
+      var bar = el('div', { 'class': 'progress', role: 'progressbar', 'aria-labelledby': 'pa-score-label', 'aria-valuemin': '0', 'aria-valuemax': '100' }, [fillBar]);
+      var message = el('p', { role: 'status', 'class': 'pa-message' });
+      var badges = {};
+      function refresh() {
+        var s = paScore(count);
+        scoreVal.textContent = s + '%';
+        fillBar.style.width = s + '%';
+        bar.setAttribute('aria-valuenow', String(s));
+        bar.setAttribute('aria-valuetext', s + '% safe to close');
+        message.textContent = count === PA_ACTIONABLE ? PA_DONE_MESSAGE
+          : count + ' of ' + PA_ACTIONABLE + ' actions done (simulated). The score stays capped at ' + PA_CAP + '% while blockers remain.';
+        Object.keys(badges).forEach(function (id) {
+          var slot = badges[id], has = slot.firstChild !== null;
+          if (checked[id] && !has) slot.appendChild(el('span', { 'class': 'badge badge-reconciled', text: '\u2713 Done (mock)' }));
+          if (!checked[id] && has) slot.replaceChildren();
         });
-        var reset = el('button', { type: 'button', 'class': 'link', text: 'Reset' });
-        reset.addEventListener('click', function () {
-          checked = {}; count = 0;
-          Array.prototype.forEach.call(panel.querySelectorAll('input[type=checkbox]'), function (c) { c.checked = false; });
-          refresh();
-        });
-        kids.push(el('div', { 'class': 'form-actions' }, [reset]));
-        fill(kids);
-        refresh();
       }
+      var result = el('div', { 'class': 'pa-result' }, [
+        el('p', { 'class': 'pa-found' }, [el('strong', { text: PA_FOUND + ' dependencies found' })]),
+        el('p', { 'class': 'muted', text: 'Grouped below into ' + total + ' actions. Ticking an item only simulates it: nothing is sent to any bank, customer or creditor (mock).' }),
+        el('div', { 'class': 'pa-score' }, [scoreLabel, bar]),
+        message
+      ]);
+      var kids = hd.nodes.concat([result]);
+      PA_GROUPS.forEach(function (g) {
+        var list = el('ul');
+        g.items.forEach(function (it) {
+          var li = el('li', { 'class': 'pa-item' });
+          if (g.id === 'ready' || g.id === 'confirm') {
+            var cb = el('input', { type: 'checkbox' });
+            cb.addEventListener('change', function () {
+              if (cb.checked) { checked[it.id] = true; count++; } else { delete checked[it.id]; count--; }
+              refresh();
+            });
+            var slot = el('span');
+            badges[it.id] = slot;
+            li.appendChild(el('label', {}, [cb, el('span', { text: it.text })]));
+            li.appendChild(slot);
+          } else {
+            li.appendChild(el('span', { 'class': 'pa-text' }, [document.createTextNode(it.text), el('span', { 'class': 'muted pa-reason', text: ' ' + it.reason })]));
+            li.appendChild(g.id === 'keep'
+              ? el('span', { 'class': 'badge badge-to_reconcile', text: '\u25CF Keep old account' })
+              : el('span', { 'class': 'badge badge-overdue', text: '\u2715 Blocked' }));
+          }
+          list.appendChild(li);
+        });
+        var gid = 'pa-g-' + g.id;
+        kids.push(el('section', { 'class': 'pa-group', 'aria-labelledby': gid }, [el('h3', { id: gid, text: g.title }), list]));
+      });
+      // Reset returns to step 1 and clears consent and checklist state.
+      var reset = el('button', { type: 'button', 'class': 'link', text: 'Reset' });
+      reset.addEventListener('click', showChecklist);
+      kids.push(el('div', { 'class': 'form-actions' }, [reset]));
+      fill(kids);
+      refresh();
+      hd.heading.focus();
     }
 
     showAssistant(false);

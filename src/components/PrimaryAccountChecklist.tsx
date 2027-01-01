@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 // Product-thinking preview, not a switching service: everything here is a local, mocked simulation.
-// Mirrored in demo.html (assistantPanel).
+// Three steps: 1 Connect (mock AIS, no credentials), 2 Scan, 3 Checklist. Mirrored in demo.html (assistantPanel).
 export type PaItem = { id: string; text: string; reason?: string }
 export type PaGroup = { id: 'ready' | 'confirm' | 'keep' | 'blocked'; title: string; items: PaItem[] }
 
@@ -30,6 +30,14 @@ export const PA_ACTIONABLE = PA_GROUPS.filter((g) => g.id === 'ready' || g.id ==
 export const PA_START = 46
 export const PA_CAP = 82
 export const PA_FOUND = 37
+export const PA_BANK = { name: 'Banca Fittizia S.p.A. — business account', iban: 'IT00 Y000 **** **** **** 123' }
+export const PA_STEPS = ['Connect', 'Scan', 'Checklist'] as const
+export const PA_SCAN_LINES = [
+  'Reading 12 months of movements',
+  'Detecting recurring customers, POS settlements and direct debits',
+  'Checking SDI invoices, future F24 and accountant dependencies',
+]
+export const PA_SCAN_MS = 1400
 export const PA_DONE_MESSAGE = 'Almost ready: keep the old account open for the blocked dependencies.'
 
 // Starts at 46% and reaches the 82% cap when every actionable item is done; the blockers keep it below 100%.
@@ -39,14 +47,15 @@ export function paScore(done: number): number {
 }
 
 export default function PrimaryAccountChecklist({ onBack }: { onBack: () => void }) {
-  const [phase, setPhase] = useState<'intro' | 'scanning' | 'done'>('intro')
+  const [phase, setPhase] = useState<'connect' | 'scan' | 'checklist'>('connect')
+  const [consent, setConsent] = useState(false)
   const [checked, setChecked] = useState<Set<string>>(new Set())
   const headingRef = useRef<HTMLHeadingElement>(null)
 
-  useEffect(() => { headingRef.current?.focus() }, [])
+  useEffect(() => { headingRef.current?.focus() }, [phase])
   useEffect(() => {
-    if (phase !== 'scanning') return
-    const t = setTimeout(() => setPhase('done'), 900)
+    if (phase !== 'scan') return
+    const t = setTimeout(() => setPhase('checklist'), PA_SCAN_MS)
     return () => clearTimeout(t)
   }, [phase])
 
@@ -58,21 +67,45 @@ export default function PrimaryAccountChecklist({ onBack }: { onBack: () => void
   const done = checked.size
   const score = paScore(done)
   const allDone = done === PA_ACTIONABLE
+  const step = phase === 'connect' ? 0 : phase === 'scan' ? 1 : 2
+  const title = phase === 'connect' ? 'Connect your old account' : phase === 'scan' ? 'Scanning the old account' : 'Switching checklist'
+  const reset = () => { setChecked(new Set()); setConsent(false); setPhase('connect') }
 
   return (
     <section className="assistant-panel pa-panel" aria-labelledby="pa-title">
       <div className="pa-head">
-        <h2 id="pa-title" ref={headingRef} tabIndex={-1}>Switching checklist</h2>
+        <h2 id="pa-title" ref={headingRef} tabIndex={-1}>{title}</h2>
         <button type="button" className="secondary" onClick={onBack}>Back</button>
       </div>
 
-      {phase !== 'done' ? (
+      <ol className="pa-steps" aria-label="Account switch steps">
+        {PA_STEPS.map((s, i) => (
+          <li key={s} aria-current={i === step ? 'step' : undefined} className={i === step ? 'current' : undefined}>{i + 1} {s}</li>
+        ))}
+      </ol>
+
+      {phase === 'connect' ? (
+        <div className="pa-connect">
+          <p className="muted">In the real product, AIS gives read-only access to balances and movements after the owner consents at their bank. In this demo the connection is simulated and no credentials are requested.</p>
+          <div className="pa-bank" role="group" aria-label="Bank">
+            <strong>{PA_BANK.name}</strong>
+            <span className="muted">{PA_BANK.iban}</span>
+          </div>
+          <label className="pa-consent">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <span>I consent to a read-only mock AIS connection for this demo.</span>
+          </label>
+          <div className="form-actions">
+            <button type="button" className="action" disabled={!consent} onClick={() => setPhase('scan')}>Connect with AIS (mock)</button>
+            <button type="button" className="secondary" onClick={() => setPhase('scan')}>Upload statement or CBI file instead (mock)</button>
+          </div>
+        </div>
+      ) : phase === 'scan' ? (
         <div className="pa-scan">
-          <p className="muted">Mock scan of the old account. No bank is contacted and no real data is read.</p>
-          <button type="button" className="action" disabled={phase === 'scanning'} onClick={() => setPhase('scanning')}>
-            {phase === 'scanning' ? 'Scanning…' : 'Run mock scan'}
-          </button>
-          <p role="status" className="muted">{phase === 'scanning' ? 'Scanning the old account (mock)…' : ''}</p>
+          <ul className="pa-scan-lines">
+            {PA_SCAN_LINES.map((l) => <li key={l}>{l}</li>)}
+          </ul>
+          <p role="status" className="muted">Scanning the old account (mock). No bank is contacted and no real data is read.</p>
         </div>
       ) : (
         <>
@@ -117,7 +150,7 @@ export default function PrimaryAccountChecklist({ onBack }: { onBack: () => void
               </ul>
             </section>
           ))}
-          <div className="form-actions"><button type="button" className="link" onClick={() => setChecked(new Set())}>Reset</button></div>
+          <div className="form-actions"><button type="button" className="link" onClick={reset}>Reset</button></div>
         </>
       )}
     </section>
