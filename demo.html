@@ -68,6 +68,7 @@
 
   /* Spacing scale (4px base) */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --nav-block-gap: var(--space-5);
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
 
   /* Radius scale */
@@ -99,11 +100,13 @@ h3 { font-weight: var(--fw-semibold); }
 main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .sidebar { background: var(--sidebar-bg); color: var(--sidebar-text); padding: var(--space-5) var(--space-3); position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
 .sidebar nav { flex: 1; display: flex; flex-direction: column; }
-.nav-group { margin-top: var(--space-5); }
-.nav-group .nav { padding-left: calc(var(--space-4) + var(--space-3)); }
-.nav-heading { padding: var(--space-2) var(--space-4) var(--space-1); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sidebar-muted); cursor: default; user-select: none; }
-.sidebar .nav-secondary { margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--sidebar-border); }
-.concept-note { margin: var(--space-3) 0 0; padding: 0 var(--space-3); font-size: var(--fs-xs); line-height: 1.4; color: var(--sidebar-muted); }
+/* One rhythm between blocks (--nav-block-gap): before MONEY, before BUSINESS, before Cash flow, around the Settings divider. Items inside a block keep the small gap. */
+.sidebar nav > ul > .nav-group { margin-top: var(--nav-block-gap); }
+.sidebar nav > ul > .nav-group + li { margin-top: var(--nav-block-gap); }
+.nav-heading { padding: 10px var(--space-4) 0; margin-bottom: var(--space-1); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sidebar-muted); cursor: default; user-select: none; }
+.sidebar nav > ul:first-child { margin-bottom: var(--nav-block-gap); }
+.sidebar .nav-secondary { margin-top: auto; padding-top: var(--nav-block-gap); border-top: 1px solid var(--sidebar-border); }
+.concept-note { margin: var(--nav-block-gap) 0 0; padding: 0 var(--space-3); font-size: var(--fs-xs); line-height: 1.4; color: var(--sidebar-muted); }
 .sidebar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .brand { display: flex; align-items: center; gap: var(--space-3); color: var(--color-on-primary); font-weight: var(--fw-bold); font-size: var(--fs-lg); padding: var(--space-1) var(--space-3) var(--space-5); }
 .brand::before { content: ""; width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--gradient-brand); box-shadow: inset 0 0 0 1px var(--overlay-2); }
@@ -356,7 +359,7 @@ main:focus { outline: none; }
   <aside class="sidebar">
     <div class="brand">Banking Demo</div>
     <nav aria-label="Main" id="nav"><ul></ul><ul class="nav-secondary"></ul></nav>
-    <p class="concept-note">Concept demo. All data is synthetic: no real accounts, payments or customers.</p>
+    <p class="concept-note">Concept demo. All data is synthetic.</p>
   </aside>
   <main id="view" tabindex="-1"></main>
 </div>
@@ -2045,17 +2048,17 @@ main:focus { outline: none; }
     else if (amt <= 0) e.amount = 'Amount must be greater than zero.';
     else if (f.mode === 'instant' && amt > INSTANT_LIMIT) e.amount = 'Instant transfers are limited to ' + eur(INSTANT_LIMIT) + ' in this demo.';
     else if (amt > balance) e.amount = 'Insufficient balance (available ' + eur(balance) + ').';
-    if (f.causale.length > 140) e.causale = 'Causale must be 140 characters or fewer.';
+    if (f.causale.length > 140) e.causale = 'Payment reference must be 140 characters or fewer.';
     return e;
   }
   function summarizeTransfer(f) {
     return [['Type', transferLabel(f.mode)], ['Beneficiary', f.name.trim()], ['IBAN', formatIban(f.iban)],
-      ['Amount', eur(parseAmount(f.amount) || 0)], ['Causale', f.causale.trim() || '\u2014']];
+      ['Amount', eur(parseAmount(f.amount) || 0)], ['Payment reference', f.causale.trim() || '\u2014']];
   }
   function buildTransfer(f, txs) {
     var amount = parseAmount(f.amount) || 0;
     var reference = nextReference(f.mode === 'instant' ? 'INST' : 'SEPA', txs);
-    var tx = { id: nextId(txs), date: TODAY, description: transferLabel(f.mode) + ' \u2013 ' + (f.causale.trim() || 'no causale'),
+    var tx = { id: nextId(txs), date: TODAY, description: transferLabel(f.mode) + ' \u2013 ' + (f.causale.trim() || 'no payment reference'),
       counterparty: f.name.trim(), category: 'Transfers', amount: -amount, status: 'to_reconcile', reference: reference };
     return { tx: tx, receipt: makeReceipt(f.mode === 'instant' ? 'Instant transfer sent' : 'SEPA transfer sent', reference, amount, summarizeTransfer(f)) };
   }
@@ -2676,7 +2679,7 @@ main:focus { outline: none; }
         form.appendChild(formField('tr-iban', 'IBAN', inputEl('tr-iban', f.iban, er.iban, function (v) { f.iban = v; }, { autocomplete: 'off' }), er.iban,
           hintEl('Checked for format, country length and checksum.')));
         form.appendChild(formField('tr-amount', 'Amount (EUR)', inputEl('tr-amount', f.amount, er.amount, function (v) { f.amount = v; }, { inputmode: 'decimal' }), er.amount));
-        form.appendChild(formField('tr-causale', 'Causale', inputEl('tr-causale', f.causale, er.causale, function (v) { f.causale = v; }), er.causale,
+        form.appendChild(formField('tr-causale', 'Payment reference', inputEl('tr-causale', f.causale, er.causale, function (v) { f.causale = v; }), er.causale,
           hintEl('Optional, up to 140 characters.')));
         form.appendChild(formActions('Review transfer', function () { state.form = copy(SAMPLE_TRANSFER); state.errors = {}; ctx.rerender(); }));
         return form;
