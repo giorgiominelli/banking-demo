@@ -324,17 +324,16 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chip-btn { font: inherit; font-size: var(--fs-base); padding: var(--space-2) 14px; border-radius: var(--radius-pill); border: 1px solid var(--color-primary-200); background: var(--color-primary-50); color: var(--color-primary-800); cursor: pointer; }
 .chip-btn:hover { background: var(--color-primary-100); }
-/* In the assistant card the chips and the mock disclaimer sit at the bottom, level with the account card. */
-.assistant-panel .chips { margin-top: auto; }
+/* The mock disclaimer is a small footnote pinned to the bottom edge of the card, level with the account card. */
+.assistant-foot { margin: auto 0 0; font-size: var(--fs-xs); }
 .assistant-note { position: fixed; bottom: var(--space-5); right: var(--space-5); z-index: 10; max-width: 380px; display: flex; gap: 10px; align-items: flex-start; background: var(--color-primary-900); color: var(--color-on-primary); padding: var(--space-3) 14px; border-radius: var(--radius-lg); font-size: var(--fs-base); box-shadow: var(--shadow-pop); }
 .assistant-note .spark { color: var(--color-primary-300); }
 .assistant-note button { background: none; border: 0; color: var(--color-on-primary); font-size: var(--fs-lg); line-height: 1; cursor: pointer; margin-left: auto; }
 
 /* Primary-account preview inside the assistant panel (mock; mirrors src/components/PrimaryAccountChecklist.tsx). */
-.pa-promo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-sunken); font-size: var(--fs-sm); }
-.pa-promo-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; min-width: 0; }
+.pa-promo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-sunken); font-size: var(--fs-sm); }
+.pa-promo-text { display: flex; flex-direction: column; gap: 1px; flex: 1 1 240px; min-width: 0; }
 .pa-promo .secondary { flex: none; }
-.pa-eyebrow { font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-primary-700); }
 .pa-title { font-size: var(--fs-base); }
 .pa-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .pa-head h2:focus { outline: none; }
@@ -427,7 +426,6 @@ main:focus { outline: none; }
   .account-balance { font-size: var(--fs-2xl); }
   .iban-row { flex-wrap: wrap; }
   .assistant-panel { padding: var(--space-5); }
-  .assistant-panel .chips { margin-top: 0; }
 
   /* Tables scroll horizontally inside their card */
   .tx, .review-table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -4547,9 +4545,8 @@ main:focus { outline: none; }
       openBtn.addEventListener('click', showChecklist);
       var promo = el('div', { 'class': 'pa-promo' }, [
         el('div', { 'class': 'pa-promo-text' }, [
-          el('span', { 'class': 'pa-eyebrow', text: 'Primary account' }),
           el('strong', { 'class': 'pa-title', text: 'Make this your primary account' }),
-          el('span', { 'class': 'muted', text: 'Connect your old account and see what still ties payroll, taxes, collections and direct debits to the old bank.' })
+          el('span', { 'class': 'muted', text: 'Connect via AIS to see what still depends on your old bank.' })
         ]),
         openBtn
       ]);
@@ -4558,7 +4555,7 @@ main:focus { outline: none; }
       fill([
         el('h2', { id: 'assistant-title' }, [el('span', { 'aria-hidden': 'true', 'class': 'spark', text: '\u2726' }), document.createTextNode(' What do you want to do today?')]),
         form, chips, promo,
-        el('p', { 'class': 'muted', text: 'Demo assistant: replies are mock and no AI service is called.' })
+        el('p', { 'class': 'muted assistant-foot', text: 'Demo assistant: replies are mock and no AI service is called.' })
       ]);
       if (refocus) openBtn.focus();
     }

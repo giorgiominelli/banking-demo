@@ -21,9 +21,8 @@ describe('primary-account switch preview (mock AIS, scan, checklist)', () => {
 
   it('shows the new entry card below the suggestions without touching the assistant', () => {
     render(<App />)
-    expect(screen.getByText('Primary account')).toBeInTheDocument()
     expect(screen.getByText('Make this your primary account')).toBeInTheDocument()
-    expect(screen.getByText('Connect your old account and see what still ties payroll, taxes, collections and direct debits to the old bank.')).toBeInTheDocument()
+    expect(screen.getByText('Connect via AIS to see what still depends on your old bank.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'View switching checklist' })).not.toBeInTheDocument()
     expect(within(screen.getByRole('group', { name: 'Suggestions' })).getAllByRole('button')).toHaveLength(3)
     expect(screen.getByLabelText('Message to the assistant')).toBeInTheDocument()

@@ -30,13 +30,12 @@ export default function AssistantPanel({ onAsk }: { onAsk: (text: string) => voi
       </div>
       <div className="pa-promo">
         <div className="pa-promo-text">
-          <span className="pa-eyebrow">Primary account</span>
           <strong className="pa-title">Make this your primary account</strong>
-          <span className="muted">Connect your old account and see what still ties payroll, taxes, collections and direct debits to the old bank.</span>
+          <span className="muted">Connect via AIS to see what still depends on your old bank.</span>
         </div>
         <button ref={openRef} type="button" className="secondary" onClick={() => setChecklist(true)}>Start account switch</button>
       </div>
-      <p className="muted">Demo assistant: replies are mock and no AI service is called.</p>
+      <p className="muted assistant-foot">Demo assistant: replies are mock and no AI service is called.</p>
     </section>
   )
 }
