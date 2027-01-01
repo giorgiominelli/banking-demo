@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import Sidebar, { type NavItem } from './components/Sidebar'
+import BottomNav from './components/BottomNav'
+import { useIsMobile } from './useIsMobile'
 import Accountant from './screens/Accountant'
 import Cards from './screens/Cards'
 import Cashflow from './screens/Cashflow'
@@ -50,6 +52,7 @@ export default function App() {
   }
   const onPay = (tx: Tx) => setTxs((cur) => [tx, ...cur])
   const active = view.item
+  const isMobile = useIsMobile()
 
   return (
     <>
@@ -86,6 +89,7 @@ export default function App() {
             </div>
           )}
         </main>
+        {isMobile && <BottomNav active={active} onSelect={(item) => setView({ item })} />}
         {note && (
           <div className="assistant-note" role="status">
             <span aria-hidden="true" className="spark">✦</span>

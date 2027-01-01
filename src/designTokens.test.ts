@@ -29,6 +29,18 @@ describe('design tokens', () => {
     expect(used.filter((u) => !defined.has(u))).toEqual([])
   })
 
+  it('keeps every mobile rule inside the 768px media query (desktop untouched)', () => {
+    const mobile = css.slice(css.indexOf('/* --- MOBILE')).replace(/\/\*[\s\S]*?\*\//g, '').trim()
+    const rest = mobile.replace('.bottom-nav, .more-sheet, .more-backdrop { display: none; }', '').trim()
+    expect(rest.startsWith('@media (max-width: 768px) {')).toBe(true)
+    let depth = 0, closedAt = -1
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '{') depth++
+      else if (rest[i] === '}' && --depth === 0) { closedAt = i; break }
+    }
+    expect(closedAt).toBe(rest.length - 1)
+  })
+
   it('demo.html embeds exactly the same stylesheet', () => {
     const embedded = demo.slice(demo.indexOf('<style>') + 7, demo.indexOf('</style>'))
     expect(norm(embedded)).toBe(norm(css))
