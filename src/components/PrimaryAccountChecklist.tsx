@@ -72,7 +72,7 @@ export default function PrimaryAccountChecklist({ onBack }: { onBack: () => void
   const reset = () => { setChecked(new Set()); setConsent(false); setPhase('connect') }
 
   return (
-    <section className="assistant-panel pa-panel" aria-labelledby="pa-title">
+    <section className={`assistant-panel pa-panel${phase === 'checklist' ? ' pa-long' : ''}`} aria-labelledby="pa-title">
       <div className="pa-head">
         <h2 id="pa-title" ref={headingRef} tabIndex={-1}>{title}</h2>
         <button type="button" className="secondary" onClick={onBack}>Back</button>

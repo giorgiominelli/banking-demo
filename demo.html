@@ -72,6 +72,7 @@
   --nav-block-gap: var(--space-3);
   --nav-item-height: 36px;
   --topbar-height: 56px;
+  --home-top-height: 320px;
   --drawer-width: 280px;
   --touch-target: 44px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
@@ -294,10 +295,14 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .bank-card .form-actions { margin-top: var(--space-1); }
 
 /* --- HOME TOP: ACCOUNT CARD + ASSISTANT ----------------------------------- */
-.home-top { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); align-items: start; }
-/* Account card and assistant panel share one height; while the longer primary-account preview is open the card keeps its own. */
-.home-top:has(.assistant-panel:not(.pa-panel)) { align-items: stretch; }
-.account-card { position: relative; overflow: hidden; color: var(--color-on-primary); border-radius: var(--radius-lg); padding: var(--space-6); background: var(--gradient-brand); box-shadow: var(--shadow-brand); display: flex; flex-direction: column; gap: 6px; min-height: 260px; }
+.home-top { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); align-items: stretch; }
+/* Account card and assistant panel share one height (at least --home-top-height) through the assistant, connect and scan steps. The long checklist step lets the card keep its own height. */
+.home-top:has(.pa-long) { align-items: start; }
+.assistant-panel { min-height: var(--home-top-height); box-sizing: border-box; }
+.assistant-panel > .pa-promo { margin-top: auto; }
+.pa-connect { flex: 1; }
+.pa-connect .form-actions { margin-top: auto; }
+.account-card { position: relative; overflow: hidden; color: var(--color-on-primary); border-radius: var(--radius-lg); padding: var(--space-6); background: var(--gradient-brand); box-shadow: var(--shadow-brand); display: flex; flex-direction: column; gap: 6px; min-height: var(--home-top-height); }
 .shape { position: absolute; border-radius: 50%; pointer-events: none; }
 .shape-1 { width: 220px; height: 220px; right: -70px; top: -80px; background: var(--overlay-1); }
 .shape-2 { width: 140px; height: 140px; right: 60px; bottom: -70px; border: 18px solid var(--overlay-1); }
@@ -430,6 +435,7 @@ main:focus { outline: none; }
 
   /* Home */
   .account-card { padding: var(--space-5); min-height: 0; }
+  .assistant-panel { min-height: 0; }
   .account-balance { font-size: var(--fs-2xl); }
   .iban-row { flex-wrap: wrap; }
   .assistant-panel { padding: var(--space-5); }
@@ -4615,6 +4621,7 @@ main:focus { outline: none; }
     function showResults() {
       var checked = {}, count = 0;
       var hd = panelHead('Switching checklist', 2);
+      panel.classList.add('pa-long');
       var total = 0;
       PA_GROUPS.forEach(function (g) { total += g.items.length; });
       var scoreVal = el('strong', { text: PA_START + '%' });
