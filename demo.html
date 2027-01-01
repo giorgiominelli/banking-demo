@@ -71,7 +71,8 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --nav-block-gap: var(--space-3);
   --nav-item-height: 36px;
-  --bottom-nav-height: 64px;
+  --topbar-height: 56px;
+  --drawer-width: 280px;
   --touch-target: 44px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
 
@@ -356,31 +357,36 @@ main:focus { outline: none; }
 
 /* --- MOBILE (max-width 768px) ----------------------------------------------
    Everything mobile lives inside this one query, so the desktop layout is untouched.
-   The sidebar becomes a bottom bar (Home, Payments, Invoices, Cards, More); the rest is
+   A top bar (brand + menu button) opens the same sidebar as a slide-in drawer; the rest is
    single-column, tables scroll inside their card, and touch targets are at least 44px. */
-.bottom-nav, .more-sheet, .more-backdrop { display: none; }
+.topbar, .drawer-backdrop, .drawer-close { display: none; }
 @media (max-width: 768px) {
-  .sidebar { display: none; }
   .layout { grid-template-columns: minmax(0, 1fr); }
-  main { position: relative; overflow-x: clip; min-width: 0; max-width: none; padding: var(--space-4); padding-bottom: calc(var(--bottom-nav-height) + var(--space-6)); }
+  main { position: relative; overflow-x: clip; min-width: 0; max-width: none; padding: var(--space-4); padding-bottom: var(--space-6); }
   h1 { font-size: var(--fs-xl); margin-bottom: var(--space-4); }
   .card { padding: var(--space-4); }
   .tiles, .grid2, .home-top, .card-grid, .int-grid, .kv { grid-template-columns: minmax(0, 1fr); }
   .inv-layout, .inv-layout.with-detail { grid-template-columns: minmax(0, 1fr); }
 
-  /* Bottom navigation */
-  .bottom-nav { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: var(--bottom-nav-height); padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; background: var(--sidebar-bg); border-top: 1px solid var(--sidebar-border); }
-  .bottom-nav ul { list-style: none; margin: 0; padding: var(--space-1) var(--space-2); height: 100%; box-sizing: border-box; display: flex; gap: var(--space-1); align-items: stretch; }
-  .bottom-nav li { flex: 1 1 0; min-width: 0; display: flex; }
-  .tab-item { flex: 1; min-height: var(--touch-target); padding: 0 var(--space-1); border: 0; border-radius: var(--radius-pill); background: none; color: var(--sidebar-text); font: inherit; font-size: var(--fs-xs); cursor: pointer; }
-  .tab-item.active { background: var(--color-primary-600); color: var(--color-on-primary); font-weight: var(--fw-semibold); }
-  .more-backdrop { display: block; position: fixed; inset: 0; z-index: 25; border: 0; padding: 0; background: var(--scrim); }
-  .more-sheet { display: block; position: fixed; left: var(--space-3); right: var(--space-3); bottom: calc(var(--bottom-nav-height) + var(--space-2)); z-index: 28; background: var(--sidebar-bg); border: 1px solid var(--sidebar-border); border-radius: var(--radius-lg); padding: var(--space-2); box-shadow: var(--shadow-md); max-height: calc(100vh - var(--bottom-nav-height) - var(--space-8)); overflow-y: auto; }
-  .more-sheet ul { list-style: none; margin: 0; padding: 0; }
-  .more-item { width: 100%; min-height: var(--touch-target); text-align: left; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: none; color: var(--sidebar-text); font: inherit; cursor: pointer; }
-  .more-item.active { background: var(--color-primary-600); color: var(--color-on-primary); font-weight: var(--fw-semibold); }
-  .tab-item:focus-visible, .more-item:focus-visible { outline-color: var(--color-primary-300); outline-offset: -3px; }
-  .assistant-note { left: var(--space-3); right: var(--space-3); bottom: calc(var(--bottom-nav-height) + var(--space-3)); max-width: none; }
+  /* Top bar and slide-in drawer (the drawer is the desktop sidebar) */
+  .topbar { display: flex; align-items: center; gap: var(--space-2); position: sticky; top: 0; z-index: 20; height: var(--topbar-height); padding: 0 var(--space-2) 0 var(--space-4); background: var(--sidebar-bg); border-bottom: 1px solid var(--sidebar-border); }
+  .topbar .brand { flex: 1; padding: 0; }
+  .menu-toggle, .drawer-close { display: inline-flex; align-items: center; justify-content: center; width: var(--touch-target); height: var(--touch-target); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-on-primary); font: inherit; cursor: pointer; }
+  .menu-toggle:hover, .drawer-close:hover { background: var(--sidebar-hover); }
+  .menu-toggle:focus-visible, .drawer-close:focus-visible { outline-color: var(--color-primary-300); }
+  .menu-icon { position: relative; display: block; width: 20px; height: 2px; background: currentColor; border-radius: 1px; }
+  .menu-icon::before, .menu-icon::after { content: ""; position: absolute; left: 0; width: 20px; height: 2px; background: currentColor; border-radius: 1px; }
+  .menu-icon::before { top: -6px; } .menu-icon::after { top: 6px; }
+  .close-icon { position: relative; display: block; width: 20px; height: 20px; }
+  .close-icon::before, .close-icon::after { content: ""; position: absolute; left: 0; top: 9px; width: 20px; height: 2px; background: currentColor; border-radius: 1px; transform: rotate(45deg); }
+  .close-icon::after { transform: rotate(-45deg); }
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 40; width: min(var(--drawer-width), 85vw); height: 100%; transform: translateX(-100%); visibility: hidden; transition: transform 0.2s ease, visibility 0s linear 0.2s; box-shadow: var(--shadow-md); }
+  .sidebar.open { transform: none; visibility: visible; transition: transform 0.2s ease; }
+  .drawer-close { position: absolute; top: var(--space-2); right: var(--space-2); }
+  .drawer-backdrop { display: block; position: fixed; inset: 0; z-index: 35; border: 0; padding: 0; background: var(--scrim); }
+  .sidebar .nav { min-height: var(--touch-target); }
+  body.drawer-open { overflow: hidden; }
+  .assistant-note { left: var(--space-3); right: var(--space-3); bottom: var(--space-3); max-width: none; }
 
   /* Home */
   .account-card { padding: var(--space-5); min-height: 0; }
@@ -424,20 +430,25 @@ main:focus { outline: none; }
   .f24-table td:last-child { text-align: right; }
   .f24-table td:last-child .secondary { width: var(--touch-target); padding: 0; }
   .totals { gap: var(--space-4); }
+  @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar.open { transition: none; } }
 }
 </style>
 </head>
 <body>
 <a class="skip-link" href="#view">Skip to main content</a>
 <div class="layout">
-  <aside class="sidebar">
+  <header class="topbar">
+    <div class="brand">Banking Demo</div>
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="sidebar"><span class="menu-icon" aria-hidden="true"></span></button>
+  </header>
+  <aside class="sidebar" id="sidebar">
+    <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu"><span class="close-icon" aria-hidden="true"></span></button>
     <div class="brand">Banking Demo</div>
     <nav aria-label="Main" id="nav"><ul></ul><ul class="nav-secondary"></ul></nav>
     <p class="concept-note">Concept demo &middot; Synthetic data</p>
   </aside>
   <main id="view" tabindex="-1"></main>
-  <div id="more-layer"></div>
-  <nav class="bottom-nav" aria-label="Primary" id="bottom-nav"><ul></ul></nav>
+  <div id="drawer-layer"></div>
 </div>
 
 <script>
@@ -1500,9 +1511,6 @@ main:focus { outline: none; }
     { items: ['Cash flow', 'Accountant'] }
   ];
   var SECONDARY_ITEMS = ['Settings'];
-  // Mobile bottom bar (mirrors src/components/BottomNav.tsx): four tabs plus More with the rest.
-  var PRIMARY_TABS = ['Home', 'Payments', 'Invoices', 'Cards'];
-  var MORE_ITEMS = ['Transactions', 'Virtual IBANs', 'Income', 'Expenses', 'Cash flow', 'Accountant', 'Settings'];
   var placeholders = {
   };
 
@@ -4471,16 +4479,13 @@ main:focus { outline: none; }
   // ---- Navigation ----
   var nav = document.getElementById('nav');
   var view = document.getElementById('view');
-  var currentSection = 'Home', moreOpen = false, moreBtn = null;
   function show(name, query) {
     Array.prototype.forEach.call(nav.querySelectorAll('button'), function (b) {
       var on = b.textContent === name;
       b.className = on ? 'nav active' : 'nav';
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    currentSection = name;
-    closeMore(false);
-    syncBottomNav();
+    if (drawerOpen) closeDrawer('main');
     view.replaceChildren(
       name === 'Home' ? homeView()
       : name === 'Transactions' ? transactionsView(query)
@@ -4510,44 +4515,45 @@ main:focus { outline: none; }
   });
   SECONDARY_ITEMS.forEach(function (name) { secondaryList.appendChild(navEntry(name)); });
 
-  // ---- Mobile bottom navigation (shown by CSS at max-width 768px) ----
-  var bottomList = document.querySelector('#bottom-nav ul'), moreLayer = document.getElementById('more-layer');
-  function tabButton(name) {
-    var b = el('button', { type: 'button', 'class': 'tab-item', text: name });
-    b.addEventListener('click', function () { show(name); window.scrollTo(0, 0); });
-    return b;
+  // ---- Mobile drawer (mirrors src/components/TopBar.tsx and Sidebar.tsx; shown by CSS at max-width 768px) ----
+  var sidebarEl = document.getElementById('sidebar'), toggleBtn = document.getElementById('menu-toggle'), closeBtn = document.getElementById('drawer-close'), drawerLayer = document.getElementById('drawer-layer');
+  var mobileMq = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null, drawerOpen = false;
+  function onDrawerKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeDrawer('toggle'); return; }
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.filter.call(sidebarEl.querySelectorAll('button'), function (b) { return b.offsetParent !== null || b === document.activeElement; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!sidebarEl.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   }
-  function syncBottomNav() {
-    Array.prototype.forEach.call(bottomList.querySelectorAll('button'), function (b) {
-      if (b === moreBtn) { b.className = MORE_ITEMS.indexOf(currentSection) >= 0 ? 'tab-item active' : 'tab-item'; return; }
-      var on = b.textContent === currentSection;
-      b.className = on ? 'tab-item active' : 'tab-item';
-      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-    });
+  function openDrawer() {
+    drawerOpen = true;
+    sidebarEl.classList.add('open');
+    sidebarEl.setAttribute('role', 'dialog'); sidebarEl.setAttribute('aria-modal', 'true'); sidebarEl.setAttribute('aria-label', 'Main menu');
+    toggleBtn.setAttribute('aria-expanded', 'true');
+    document.body.classList.add('drawer-open');
+    var backdrop = el('button', { type: 'button', 'class': 'drawer-backdrop', 'aria-label': 'Close menu', 'aria-hidden': 'true', tabindex: '-1' });
+    backdrop.addEventListener('click', function () { closeDrawer('toggle'); });
+    drawerLayer.replaceChildren(backdrop);
+    document.addEventListener('keydown', onDrawerKey);
+    closeBtn.focus();
   }
-  function closeMore(refocus) {
-    moreOpen = false;
-    moreLayer.replaceChildren();
-    if (moreBtn) { moreBtn.setAttribute('aria-expanded', 'false'); if (refocus) moreBtn.focus(); }
+  function closeDrawer(focusTo) {
+    drawerOpen = false;
+    sidebarEl.classList.remove('open');
+    sidebarEl.removeAttribute('role'); sidebarEl.removeAttribute('aria-modal'); sidebarEl.removeAttribute('aria-label');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('drawer-open');
+    drawerLayer.replaceChildren();
+    document.removeEventListener('keydown', onDrawerKey);
+    if (focusTo === 'toggle') toggleBtn.focus();
+    else if (focusTo === 'main') { view.focus(); window.scrollTo(0, 0); }
   }
-  function openMore() {
-    moreOpen = true;
-    moreBtn.setAttribute('aria-expanded', 'true');
-    var backdrop = el('button', { type: 'button', 'class': 'more-backdrop', 'aria-label': 'Close menu', tabindex: '-1' });
-    backdrop.addEventListener('click', function () { closeMore(false); });
-    var list = el('ul', {}, MORE_ITEMS.map(function (name) {
-      var b = el('button', { type: 'button', 'class': name === currentSection ? 'more-item active' : 'more-item', text: name });
-      if (name === currentSection) b.setAttribute('aria-current', 'page');
-      b.addEventListener('click', function () { show(name); window.scrollTo(0, 0); });
-      return el('li', {}, [b]);
-    }));
-    moreLayer.replaceChildren(backdrop, el('div', { 'class': 'more-sheet', id: 'more-menu', role: 'group', 'aria-label': 'More sections' }, [list]));
-  }
-  PRIMARY_TABS.forEach(function (name) { bottomList.appendChild(el('li', {}, [tabButton(name)])); });
-  moreBtn = el('button', { type: 'button', 'class': 'tab-item', text: 'More', 'aria-expanded': 'false', 'aria-controls': 'more-menu' });
-  moreBtn.addEventListener('click', function () { if (moreOpen) closeMore(false); else openMore(); });
-  bottomList.appendChild(el('li', {}, [moreBtn]));
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && moreOpen) closeMore(true); });
+  toggleBtn.addEventListener('click', function () { if (drawerOpen) closeDrawer('toggle'); else openDrawer(); });
+  closeBtn.addEventListener('click', function () { closeDrawer('toggle'); });
+  if (mobileMq) mobileMq.addEventListener('change', function () { if (drawerOpen && !mobileMq.matches) closeDrawer('none'); });
   show('Home');
 })();
 </script>

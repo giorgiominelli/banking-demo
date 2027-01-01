@@ -31,7 +31,7 @@ describe('design tokens', () => {
 
   it('keeps every mobile rule inside the 768px media query (desktop untouched)', () => {
     const mobile = css.slice(css.indexOf('/* --- MOBILE')).replace(/\/\*[\s\S]*?\*\//g, '').trim()
-    const rest = mobile.replace('.bottom-nav, .more-sheet, .more-backdrop { display: none; }', '').trim()
+    const rest = mobile.replace('.topbar, .drawer-backdrop, .drawer-close { display: none; }', '').trim()
     expect(rest.startsWith('@media (max-width: 768px) {')).toBe(true)
     let depth = 0, closedAt = -1
     for (let i = 0; i < rest.length; i++) {

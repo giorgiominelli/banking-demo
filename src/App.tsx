@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Sidebar, { type NavItem } from './components/Sidebar'
-import BottomNav from './components/BottomNav'
+import TopBar from './components/TopBar'
 import { useIsMobile } from './useIsMobile'
 import Accountant from './screens/Accountant'
 import Cards from './screens/Cards'
@@ -53,12 +53,31 @@ export default function App() {
   const onPay = (tx: Tx) => setTxs((cur) => [tx, ...cur])
   const active = view.item
   const isMobile = useIsMobile()
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const closeDrawer = useCallback(() => { setDrawerOpen(false); toggleRef.current?.focus() }, [])
+  useEffect(() => { if (!isMobile) setDrawerOpen(false) }, [isMobile])
+  useEffect(() => {
+    document.body.classList.toggle('drawer-open', isMobile && drawerOpen)
+    return () => document.body.classList.remove('drawer-open')
+  }, [isMobile, drawerOpen])
+  // Choosing a section closes the drawer and moves focus to the page content.
+  const selectFromSidebar = (item: NavItem) => {
+    setView({ item })
+    if (isMobile) {
+      setDrawerOpen(false)
+      window.scrollTo(0, 0)
+      setTimeout(() => document.getElementById('main')?.focus(), 0)
+    }
+  }
 
   return (
     <>
       <a className="skip-link" href="#main">Skip to main content</a>
       <div className="layout">
-        <Sidebar active={active} onSelect={(item) => setView({ item })} />
+        {isMobile && <TopBar ref={toggleRef} open={drawerOpen} onToggle={() => setDrawerOpen((o) => !o)} />}
+        <Sidebar active={active} onSelect={selectFromSidebar} mobile={isMobile} open={drawerOpen} onClose={closeDrawer} />
+        {isMobile && drawerOpen && <button type="button" className="drawer-backdrop" aria-label="Close menu" aria-hidden="true" tabIndex={-1} onClick={closeDrawer} />}
         <main id="main" tabIndex={-1}>
           {active === 'Home' ? (
             <Home txs={txs} onAsk={onAsk} />
@@ -89,7 +108,6 @@ export default function App() {
             </div>
           )}
         </main>
-        {isMobile && <BottomNav active={active} onSelect={(item) => setView({ item })} />}
         {note && (
           <div className="assistant-note" role="status">
             <span aria-hidden="true" className="spark">✦</span>
