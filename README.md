@@ -102,4 +102,4 @@ Ordered by the thesis (the accountant loop first), not by effort.
 ## Notes
 
 - All names, IBANs, card numbers and amounts are synthetic. Italian services and schemes (SDI, F24, PagoPA, CBI, Bancomat Pay) are named only to describe the domain; there is no affiliation with their owners and no third-party logos or assets are used.
-- Built with AI assistance (Claude Code) and written in English. The code and this text should get a human review before being reused or published as a product.
+- Built with AI assistance (Claude Code), directed and reviewed by the author. Written in English.
