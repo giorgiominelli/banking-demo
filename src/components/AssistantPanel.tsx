@@ -35,7 +35,6 @@ export default function AssistantPanel({ onAsk }: { onAsk: (text: string) => voi
         </div>
         <button ref={openRef} type="button" className="secondary" onClick={() => setChecklist(true)}>Start account switch</button>
       </div>
-      <p className="muted assistant-foot">Demo assistant: replies are mock and no AI service is called.</p>
     </section>
   )
 }

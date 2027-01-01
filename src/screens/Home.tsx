@@ -27,7 +27,7 @@ export default function Home({ txs, onAsk }: { txs: Tx[]; onAsk: (text: string) 
           <h2>Balance evolution</h2>
           <BalanceChart data={series} />
         </section>
-        <section className="card">
+        <section className="card summary-card">
           <h2>December summary</h2>
           <dl className="summary">
             <div><dt>In</dt><dd className="pos">{eur(sum.income)}</dd></div>

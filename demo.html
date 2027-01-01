@@ -126,6 +126,10 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .tile-value { font-size: var(--fs-2xl); font-weight: var(--fw-bold); margin-top: var(--space-1); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .big { font-size: var(--fs-display); font-weight: var(--fw-bold); margin: var(--space-1) 0; }
 .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); }
+/* Home summary card: the three rows share the card height instead of leaving empty space at the bottom. */
+.summary-card { display: flex; flex-direction: column; }
+.summary-card .summary { flex: 1; display: flex; flex-direction: column; }
+.summary-card .summary div { flex: 1; align-items: center; }
 .summary { margin: 0; } .summary div { display: flex; justify-content: space-between; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); } .summary dt { color: var(--color-muted); } .summary dd { margin: 0; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .notice { min-height: 1.2em; margin: var(--space-1) 0 var(--space-2); font-size: var(--fs-base); color: var(--color-pos); }
 .notice:empty { min-height: 0; margin: 0; }
@@ -291,6 +295,8 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 
 /* --- HOME TOP: ACCOUNT CARD + ASSISTANT ----------------------------------- */
 .home-top { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); align-items: start; }
+/* Account card and assistant panel share one height; while the longer primary-account preview is open the card keeps its own. */
+.home-top:has(.assistant-panel:not(.pa-panel)) { align-items: stretch; }
 .account-card { position: relative; overflow: hidden; color: var(--color-on-primary); border-radius: var(--radius-lg); padding: var(--space-6); background: var(--gradient-brand); box-shadow: var(--shadow-brand); display: flex; flex-direction: column; gap: 6px; min-height: 260px; }
 .shape { position: absolute; border-radius: 50%; pointer-events: none; }
 .shape-1 { width: 220px; height: 220px; right: -70px; top: -80px; background: var(--overlay-1); }
@@ -324,8 +330,6 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chip-btn { font: inherit; font-size: var(--fs-base); padding: var(--space-2) 14px; border-radius: var(--radius-pill); border: 1px solid var(--color-primary-200); background: var(--color-primary-50); color: var(--color-primary-800); cursor: pointer; }
 .chip-btn:hover { background: var(--color-primary-100); }
-/* The mock disclaimer is a small footnote pinned to the bottom edge of the card, level with the account card. */
-.assistant-foot { margin: auto 0 0; font-size: var(--fs-xs); }
 .assistant-note { position: fixed; bottom: var(--space-5); right: var(--space-5); z-index: 10; max-width: 380px; display: flex; gap: 10px; align-items: flex-start; background: var(--color-primary-900); color: var(--color-on-primary); padding: var(--space-3) 14px; border-radius: var(--radius-lg); font-size: var(--fs-base); box-shadow: var(--shadow-pop); }
 .assistant-note .spark { color: var(--color-primary-300); }
 .assistant-note button { background: none; border: 0; color: var(--color-on-primary); font-size: var(--fs-lg); line-height: 1; cursor: pointer; margin-left: auto; }
@@ -1677,7 +1681,7 @@ main:focus { outline: none; }
     function sumRow(label, value, cls) {
       return el('div', {}, [el('dt', { text: label }), el('dd', { 'class': cls || '', text: eur(value) })]);
     }
-    var sumCard = el('section', { 'class': 'card' }, [
+    var sumCard = el('section', { 'class': 'card summary-card' }, [
       el('h2', { text: 'December summary' }),
       el('dl', { 'class': 'summary' }, [sumRow('In', income, 'pos'), sumRow('Out', expenses, 'neg'), sumRow('Net', income - expenses)])
     ]);
@@ -4557,8 +4561,7 @@ main:focus { outline: none; }
       panel.setAttribute('aria-labelledby', 'assistant-title');
       fill([
         el('h2', { id: 'assistant-title' }, [el('span', { 'aria-hidden': 'true', 'class': 'spark', text: '\u2726' }), document.createTextNode(' What do you want to do today?')]),
-        form, chips, promo,
-        el('p', { 'class': 'muted assistant-foot', text: 'Demo assistant: replies are mock and no AI service is called.' })
+        form, chips, promo
       ]);
       if (refocus) openBtn.focus();
     }
