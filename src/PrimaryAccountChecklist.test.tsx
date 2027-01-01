@@ -12,7 +12,7 @@ describe('primary-account switch preview (mock AIS, scan, checklist)', () => {
   }
   const connect = () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'I consent to a read-only mock AIS connection for this demo.' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Connect with AIS (mock)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Connect with AIS' }))
   }
   const toChecklist = () => {
     start(); connect()
@@ -45,9 +45,9 @@ describe('primary-account switch preview (mock AIS, scan, checklist)', () => {
     start()
     const consent = screen.getByRole('checkbox', { name: 'I consent to a read-only mock AIS connection for this demo.' })
     expect(consent).not.toBeChecked()
-    expect(screen.getByRole('button', { name: 'Connect with AIS (mock)' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Connect with AIS' })).toBeDisabled()
     fireEvent.click(consent)
-    expect(screen.getByRole('button', { name: 'Connect with AIS (mock)' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Connect with AIS' })).toBeEnabled()
   })
 
   it('connecting runs the scan step, then the checklist with 37 dependencies at 46%', () => {
@@ -100,9 +100,9 @@ describe('primary-account switch preview (mock AIS, scan, checklist)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
     expect(screen.getByRole('heading', { name: 'Connect your old account' })).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: /I consent/ })).not.toBeChecked()
-    expect(screen.getByRole('button', { name: 'Connect with AIS (mock)' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Connect with AIS' })).toBeDisabled()
     fireEvent.click(screen.getByRole('checkbox', { name: /I consent/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Connect with AIS (mock)' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Connect with AIS' }))
     act(() => { vi.advanceTimersByTime(PA_SCAN_MS + 100) })
     expect(screen.getByTestId('pa-score')).toHaveTextContent('46%')
     expect(screen.queryByText('✓ Done (mock)')).not.toBeInTheDocument()

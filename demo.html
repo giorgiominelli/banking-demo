@@ -4585,7 +4585,7 @@ main:focus { outline: none; }
       if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
       var hd = panelHead('Connect your old account', 0);
       var cb = el('input', { type: 'checkbox' });
-      var connect = el('button', { type: 'button', 'class': 'action', text: 'Connect with AIS (mock)' });
+      var connect = el('button', { type: 'button', 'class': 'action', text: 'Connect with AIS' });
       connect.disabled = true;
       cb.addEventListener('change', function () { connect.disabled = !cb.checked; });
       connect.addEventListener('click', function () { if (cb.checked) showScan(); });

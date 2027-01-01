@@ -95,7 +95,7 @@ export default function PrimaryAccountChecklist({ onBack }: { onBack: () => void
             <span>I consent to a read-only mock AIS connection for this demo.</span>
           </label>
           <div className="form-actions">
-            <button type="button" className="action" disabled={!consent} onClick={() => setPhase('scan')}>Connect with AIS (mock)</button>
+            <button type="button" className="action" disabled={!consent} onClick={() => setPhase('scan')}>Connect with AIS</button>
           </div>
         </div>
       ) : phase === 'scan' ? (
