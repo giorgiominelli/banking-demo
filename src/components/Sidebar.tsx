@@ -8,7 +8,7 @@ export type NavItem =
 type NavGroup = { heading?: string; items: NavItem[] }
 export const NAV_GROUPS: NavGroup[] = [
   { items: ['Home'] },
-  { heading: 'Banking', items: ['Transactions', 'Payments', 'Cards', 'Virtual IBANs'] },
+  { heading: 'Money', items: ['Transactions', 'Payments', 'Cards', 'Virtual IBANs'] },
   { heading: 'Business', items: ['Invoices', 'Income', 'Expenses'] },
   { items: ['Cash flow', 'Accountant'] },
 ]

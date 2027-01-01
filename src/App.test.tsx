@@ -18,8 +18,8 @@ describe('App smoke test', () => {
       expect(within(nav).getAllByRole('button').map((b) => b.textContent)).toEqual([
         'Home', 'Transactions', 'Payments', 'Cards', 'Virtual IBANs', 'Invoices', 'Income', 'Expenses', 'Cash flow', 'Accountant', 'Settings',
       ])
-      const banking = within(nav).getByRole('list', { name: 'Banking' })
-      expect(within(banking).getAllByRole('button').map((b) => b.textContent)).toEqual(['Transactions', 'Payments', 'Cards', 'Virtual IBANs'])
+      const money = within(nav).getByRole('list', { name: 'Money' })
+      expect(within(money).getAllByRole('button').map((b) => b.textContent)).toEqual(['Transactions', 'Payments', 'Cards', 'Virtual IBANs'])
       const business = within(nav).getByRole('list', { name: 'Business' })
       expect(within(business).getAllByRole('button').map((b) => b.textContent)).toEqual(['Invoices', 'Income', 'Expenses'])
       const secondary = nav.querySelector('.nav-secondary') as HTMLElement
@@ -28,7 +28,7 @@ describe('App smoke test', () => {
 
     it('uses group headings as plain labels, not as controls, so every item is one click away', () => {
       render(<App />)
-      expect(screen.queryByRole('button', { name: /^(Banking|Business)$/ })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /^(Money|Business)$/ })).not.toBeInTheDocument()
       expect(document.querySelectorAll('.nav-heading')).toHaveLength(2)
       fireEvent.click(screen.getByRole('button', { name: 'Expenses' }))
       expect(screen.getByRole('heading', { name: 'Expenses' })).toBeInTheDocument()

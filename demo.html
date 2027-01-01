@@ -99,8 +99,9 @@ h3 { font-weight: var(--fw-semibold); }
 main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .sidebar { background: var(--sidebar-bg); color: var(--sidebar-text); padding: var(--space-5) var(--space-3); position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
 .sidebar nav { flex: 1; display: flex; flex-direction: column; }
-.nav-group { margin-top: var(--space-3); }
-.nav-heading { padding: var(--space-2) var(--space-4) var(--space-1); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sidebar-muted); }
+.nav-group { margin-top: var(--space-5); }
+.nav-group .nav { padding-left: calc(var(--space-4) + var(--space-3)); }
+.nav-heading { padding: var(--space-2) var(--space-4) var(--space-1); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sidebar-muted); cursor: default; user-select: none; }
 .sidebar .nav-secondary { margin-top: auto; padding-top: var(--space-3); border-top: 1px solid var(--sidebar-border); }
 .concept-note { margin: var(--space-3) 0 0; padding: 0 var(--space-3); font-size: var(--fs-xs); line-height: 1.4; color: var(--sidebar-muted); }
 .sidebar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
@@ -1416,7 +1417,7 @@ main:focus { outline: none; }
   // Headings are visual labels only: every item is always visible and one click away (mirrors src/components/Sidebar.tsx).
   var NAV_GROUPS = [
     { items: ['Home'] },
-    { heading: 'Banking', items: ['Transactions', 'Payments', 'Cards', 'Virtual IBANs'] },
+    { heading: 'Money', items: ['Transactions', 'Payments', 'Cards', 'Virtual IBANs'] },
     { heading: 'Business', items: ['Invoices', 'Income', 'Expenses'] },
     { items: ['Cash flow', 'Accountant'] }
   ];
