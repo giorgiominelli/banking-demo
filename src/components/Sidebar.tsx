@@ -46,7 +46,7 @@ export default function Sidebar({ active, onSelect }: { active: NavItem; onSelec
         </ul>
         <ul className="nav-secondary">{SECONDARY_ITEMS.map(entry)}</ul>
       </nav>
-      <p className="concept-note">Concept demo. All data is synthetic.</p>
+      <p className="concept-note">Concept demo · Synthetic data</p>
     </aside>
   )
 }

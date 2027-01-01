@@ -68,7 +68,8 @@
 
   /* Spacing scale (4px base) */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
-  --nav-block-gap: var(--space-5);
+  --nav-block-gap: var(--space-3);
+  --nav-item-height: 36px;
   --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
 
   /* Radius scale */
@@ -76,7 +77,7 @@
 
   /* Typography scale */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 18px;
+  --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 18px;
   --fs-xl: 22px; --fs-2xl: 28px; --fs-display: 40px;
   --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
 
@@ -98,19 +99,19 @@ h3 { font-weight: var(--fw-semibold); }
 /* --- LAYOUT AND SIDEBAR --------------------------------------------------- */
 .layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
 main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
-.sidebar { background: var(--sidebar-bg); color: var(--sidebar-text); padding: var(--space-5) var(--space-3); position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+.sidebar { background: var(--sidebar-bg); color: var(--sidebar-text); padding: var(--space-4) var(--space-3); position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
 .sidebar nav { flex: 1; display: flex; flex-direction: column; }
 /* One rhythm between blocks (--nav-block-gap): before MONEY, before BUSINESS, before Cash flow, around the Settings divider. Items inside a block keep the small gap. */
 .sidebar nav > ul > .nav-group { margin-top: var(--nav-block-gap); }
 .sidebar nav > ul > .nav-group + li { margin-top: var(--nav-block-gap); }
-.nav-heading { padding: 10px var(--space-4) 0; margin-bottom: var(--space-1); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sidebar-muted); cursor: default; user-select: none; }
+.nav-heading { padding: 7px var(--space-4) 0; margin-bottom: 2px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sidebar-muted); cursor: default; user-select: none; }
 .sidebar nav > ul:first-child { margin-bottom: var(--nav-block-gap); }
 .sidebar .nav-secondary { margin-top: auto; padding-top: var(--nav-block-gap); border-top: 1px solid var(--sidebar-border); }
-.concept-note { margin: var(--nav-block-gap) 0 0; padding: 0 var(--space-3); font-size: var(--fs-xs); line-height: 1.4; color: var(--sidebar-muted); }
-.sidebar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
-.brand { display: flex; align-items: center; gap: var(--space-3); color: var(--color-on-primary); font-weight: var(--fw-bold); font-size: var(--fs-lg); padding: var(--space-1) var(--space-3) var(--space-5); }
+.concept-note { margin: var(--nav-block-gap) 0 0; padding: 0 var(--space-3); font-size: var(--fs-2xs); line-height: 1.4; white-space: nowrap; color: var(--sidebar-muted); }
+.sidebar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.brand { display: flex; align-items: center; gap: var(--space-3); color: var(--color-on-primary); font-weight: var(--fw-bold); font-size: var(--fs-lg); padding: var(--space-1) var(--space-3) var(--space-3); }
 .brand::before { content: ""; width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--gradient-brand); box-shadow: inset 0 0 0 1px var(--overlay-2); }
-.nav { width: 100%; text-align: left; background: none; border: 0; padding: 10px var(--space-4); border-radius: var(--radius-pill); font: inherit; color: var(--sidebar-text); cursor: pointer; }
+.nav { width: 100%; min-height: var(--nav-item-height); text-align: left; background: none; border: 0; padding: 7px var(--space-4); border-radius: var(--radius-pill); font: inherit; color: var(--sidebar-text); cursor: pointer; }
 .nav:hover { background: var(--sidebar-hover); color: var(--color-on-primary); }
 .nav.active { background: var(--color-primary-600); color: var(--color-on-primary); font-weight: var(--fw-semibold); box-shadow: var(--shadow-sm); }
 
@@ -359,7 +360,7 @@ main:focus { outline: none; }
   <aside class="sidebar">
     <div class="brand">Banking Demo</div>
     <nav aria-label="Main" id="nav"><ul></ul><ul class="nav-secondary"></ul></nav>
-    <p class="concept-note">Concept demo. All data is synthetic.</p>
+    <p class="concept-note">Concept demo &middot; Synthetic data</p>
   </aside>
   <main id="view" tabindex="-1"></main>
 </div>

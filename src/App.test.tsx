@@ -48,7 +48,7 @@ describe('App smoke test', () => {
 
   it('says discreetly that this is a concept demo with synthetic data', () => {
     render(<App />)
-    expect(screen.getByText('Concept demo. All data is synthetic.')).toBeInTheDocument()
+    expect(screen.getByText('Concept demo · Synthetic data')).toBeInTheDocument()
   })
 
   it('offers a skip link to the main content', () => {
