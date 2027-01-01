@@ -330,6 +330,16 @@ main { padding: var(--space-6) var(--space-8); max-width: 1280px; }
 .pa-title { font-size: var(--fs-base); }
 .pa-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .pa-head h2:focus { outline: none; }
+.pa-steps { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; font-size: var(--fs-sm); color: var(--color-muted); }
+.pa-steps li + li::before { content: "\00b7"; margin-right: var(--space-1); }
+.pa-steps .current { color: var(--color-primary-800); font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; }
+.pa-connect { display: flex; flex-direction: column; gap: var(--space-3); }
+.pa-connect p { margin: 0; }
+.pa-bank { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-primary-600); border-radius: var(--radius-md); background: var(--color-primary-50); font-size: var(--fs-base); }
+.pa-connect .action:disabled { opacity: 0.55; cursor: not-allowed; background: var(--color-primary-600); }
+.pa-consent { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--fs-base); cursor: pointer; }
+.pa-consent input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--color-primary-600); }
+.pa-scan-lines { margin: 0; padding-left: var(--space-5); font-size: var(--fs-base); display: flex; flex-direction: column; gap: var(--space-1); }
 .pa-scan, .pa-result { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .pa-scan p, .pa-result p { margin: 0; }
 .pa-found { font-size: var(--fs-lg); }
@@ -450,5 +460,7 @@ main:focus { outline: none; }
   .pa-item label { min-height: var(--touch-target); align-items: center; }
   .pa-item input[type=checkbox] { width: 22px; height: 22px; margin: 0; }
   .pa-head .secondary { flex: none; }
+  .pa-consent { min-height: var(--touch-target); align-items: center; }
+  .pa-consent input { width: 22px; height: 22px; margin: 0; }
   @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar.open { transition: none; } }
 }
