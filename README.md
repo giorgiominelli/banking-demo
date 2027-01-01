@@ -62,7 +62,7 @@ Eleven sections, all real views over the same synthetic data. On phones (below 7
 
 - **English UI, Italian domain terms.** The interface is in English so the demo can be shown to a mixed audience. F24, SDI, PagoPA, *codici tributo* and *commercialista* stay in Italian because translating them would make the product less credible to its users. Amounts use the Italian format (`€ 43.437,95`).
 - **Derived state over stored state.** Invoice payment status, receivables, payables, virtual IBAN totals and the forecast are computed from the movements. It is slower to build and avoids two screens ever disagreeing.
-- **Mocks are labelled.** The assistant, reminders, scheduled payments, reconnect and "request refresh" say they are demos. A demo that pretends to be real teaches the wrong lessons.
+- **Mocks are labelled.** The primary-account preview marks each step as a mock, the assistant says it is a demo assistant when it does not understand a request, and reminders, scheduled payments, reconnect and "request refresh" say they are demos. A demo that pretends to be real teaches the wrong lessons.
 - **Status is never colour alone.** Statuses carry text and an icon, charts have table views for screen readers, there is a visible keyboard focus and a skip link.
 - **A fixed date.** A fixed "today" makes the demo repeatable and testable, at the cost of not feeling live.
 - **Explainable beats clever.** The forecast and the reconciliation suggestions are rule-based on purpose. A model can come later, once there is real data to learn from and a way to explain it.
